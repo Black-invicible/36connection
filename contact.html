@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Contact | 36 Connection Integrated Services</title>
+<meta name="description" content="Contact 36 Connection Integrated Services for real estate, marketing, sand dredging, agriculture and cleaning services in Lagos and Ogun State.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -12,19 +13,31 @@
 <main>
   <div class="eyebrow">Get in touch</div>
   <h1>Contact Us</h1>
-  <p class="lead">Send us an enquiry and we will get back to you, or call us directly.</p>
+  <p class="lead">Talk to our team about your project or service needs. Send an enquiry or contact us directly using the details below.</p>
   <form class="enq" id="enquiry-form">
-    <label>Full name<input name="name" required></label>
-    <label>Phone<input name="phone" type="tel" required></label>
-    <label>Email (optional)<input name="email" type="email"></label>
+    <label>Full name<input name="name" autocomplete="name" required></label>
+    <label>Phone<input name="phone" type="tel" autocomplete="tel" required></label>
+    <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
     <label>Service<select name="service" required><option value="">Select a service</option><option>Real Estate Agent</option><option>General Marketing &amp; Merchandising</option><option>Sand Dredging &amp; Supply</option><option>Agriculture</option><option>House &amp; Fumigation Cleaning</option></select></label>
     <label class="full">Message<textarea name="message"></textarea></label>
     <button class="btn" type="submit">Send enquiry</button>
-    <p id="status"></p>
+    <p id="status" aria-live="polite"></p>
   </form>
-  <div class="info"><div>&#9742; 08085557969</div><div>&#9993; ayoolu47@gmail.com</div><div>&#9873; No 9 Adaramewa Kamson Owo, Langbasa, Ajah, Lagos</div></div>
+  <section class="contact-details" aria-label="Business contact details">
+    <h2>Contact details</h2>
+    <div class="info">
+      <div>&#9742; <a href="tel:+2348085557969">+234 808 555 7969</a></div>
+      <div>&#9742; <a href="tel:+2347055244956">+234 705 524 4956</a></div>
+      <div>&#9993; <a href="mailto:ayoolu47@gmail.com">ayoolu47@gmail.com</a></div>
+    </div>
+    <h2>Our locations</h2>
+    <div class="location-list">
+      <article class="location-card"><h3>Lagos Office</h3><p>Adaramewa Kamson Baale Street, Salvation Estate 2, Owode Langbasa, Ajah, Lagos State, Nigeria.</p></article>
+      <article class="location-card"><h3>Ogun State Location</h3><p>No. 4, Itun Omo Odo Lewu, Odo Lewu Junction, Epe–Ijebu Ode Expressway, Ogun State, Nigeria.</p></article>
+    </div>
+  </section>
 </main>
-<footer class="footer"><span><strong>Emmanuel O David</strong> &middot; No 9 Adaramewa Kamson Owo, Langbasa, Ajah, Lagos</span><span>&#9742; 08085557969 &middot; ayoolu47@gmail.com</span></footer>
+<footer class="footer"><span><strong>36 Connection Integrated Services</strong> &middot; Lagos &amp; Ogun State, Nigeria</span><span>&#9742; <a href="tel:+2348085557969">+234 808 555 7969</a> &middot; <a href="tel:+2347055244956">+234 705 524 4956</a> &middot; <a href="mailto:ayoolu47@gmail.com">ayoolu47@gmail.com</a></span></footer>
 </div>
 <script src="js/config.js"></script>
 <script src="js/main.js"></script>
