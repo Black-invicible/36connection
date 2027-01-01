@@ -119,3 +119,44 @@ h1 { max-width: 850px; margin: 13px 0 16px; color: var(--navy-deep); font-size: 
 .location-card h3 { margin: 0 0 8px; color: var(--navy); font-size: 15px; }
 .location-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
 @media (max-width: 560px) { .location-list { grid-template-columns: 1fr; } }
+
+
+/* Navy typography, pure-white surfaces and gold icon system */
+:root {
+  --navy: #102a50;
+  --navy-deep: #091b35;
+  --navy-soft: #f4f7fb;
+  --blue: #102a50;
+  --ink: #102a50;
+  --muted: #102a50;
+  --line: #e4e8ef;
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --gold: #c69a35;
+  --shadow: 0 16px 42px rgba(16,42,80,.07);
+}
+body { color: var(--navy); background: #fff; }
+body, p, li, label, small, span, strong, h1, h2, h3, h4, nav a, .lead,
+.footer, .info div, .location-card p, .num, #status { color: var(--navy); }
+.topbar, .tile, .card, .enq, .info div, .location-card, .mark { background: #fff; }
+.mark { color: var(--navy); border: 1px solid var(--gold); box-shadow: none; }
+nav a { color: var(--navy); }
+nav a:hover, nav a.active { color: var(--navy); background: #fff; box-shadow: inset 0 -2px 0 var(--gold); }
+.eyebrow, .eyebrow::before, .num, .tile::after { color: var(--gold); }
+.eyebrow::before { background: var(--gold); }
+.tile { border-color: #e7eaf0; }
+.tile:hover { border-color: var(--gold); }
+.tile h3, .card h3, .contact-details h2, .location-card h3 { color: var(--navy); }
+.btn { color: #fff; background: var(--navy); border-color: var(--navy); }
+.btn:hover { color: #fff; background: var(--navy-deep); }
+.enq input, .enq select, .enq textarea { background: #fff; color: var(--navy); }
+.enq input::placeholder, .enq textarea::placeholder { color: var(--navy); opacity: .65; }
+.footer { color: var(--navy); }
+.footer strong, .info a { color: var(--navy); }
+.icon, [data-lucide] { width: 21px; height: 21px; color: var(--gold); stroke: var(--gold); stroke-width: 2; vertical-align: middle; flex: 0 0 auto; }
+.nav-icon { width: 16px; height: 16px; margin-right: 6px; }
+.tile-icon { width: 34px; height: 34px; margin-bottom: 12px; }
+.btn [data-lucide] { color: var(--gold); stroke: var(--gold); }
+.info [data-lucide], .location-card [data-lucide] { margin-right: 7px; }
+.card li::marker { color: var(--gold); }
+@media (max-width:560px) { .tile-icon { width: 29px; height: 29px; } }
