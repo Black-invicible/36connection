@@ -1,5 +1,3 @@
-// Fill these in after you create the "36connection" project in Supabase
-// (Project Settings > API). The anon key is public-safe; never put the
-// service_role key here.
-window.SUPABASE_URL = "https://YOUR-PROJECT-REF.supabase.co";
-window.SUPABASE_ANON_KEY = "YOUR-ANON-PUBLIC-KEY";
+// 36 Connection uses a same-origin Cloudflare Worker API.
+// No database credentials or private keys belong in browser code.
+window.API_BASE_URL = "";
