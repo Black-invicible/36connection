@@ -107,3 +107,15 @@ h1 { max-width: 850px; margin: 13px 0 16px; color: var(--navy-deep); font-size: 
   .footer { flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+
+
+.contact-details { max-width: 760px; margin-top: 42px; }
+.contact-details h2 { margin: 28px 0 12px; color: var(--navy); font-size: 21px; letter-spacing: -.025em; }
+.contact-details h2:first-child { margin-top: 0; }
+.info a { color: var(--navy); font-weight: 750; }
+.info a:hover { text-decoration: underline; }
+.location-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.location-card { padding: 20px; border: 1px solid var(--line); border-radius: 13px; background: white; box-shadow: 0 8px 25px rgba(13,38,72,.035); }
+.location-card h3 { margin: 0 0 8px; color: var(--navy); font-size: 15px; }
+.location-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
+@media (max-width: 560px) { .location-list { grid-template-columns: 1fr; } }
