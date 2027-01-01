@@ -2,6 +2,11 @@
 
 Responsive multi-page business website for 36 Connection Integrated Services.
 
+## Live website
+https://36connection.blackorganizationctblack.workers.dev
+
+This is the temporary free Cloudflare address. The customer's own domain can be connected later, after purchase.
+
 ## Website
 - `index.html` – home page
 - `real-estate.html`, `marketing.html`, `sand-dredging.html`, `agriculture.html`, `cleaning.html` – service pages
@@ -11,7 +16,7 @@ Responsive multi-page business website for 36 Connection Integrated Services.
 - `worker.js` – Cloudflare Worker API and static asset entry point
 
 ## Cloudflare deployment
-The production website is deployed on Cloudflare Workers with Workers Static Assets. The free `workers.dev` hostname is used until the customer purchases a domain.
+The production website is deployed on Cloudflare Workers with Workers Static Assets. It uses its own Worker named `36connection` and its own D1 database. It does not use the Black Organization or Strimmer databases.
 
 The enquiry form submits to the same-origin `/api/enquiries` endpoint. The Worker validates submissions and stores them in the dedicated Cloudflare D1 database named `36connection-db`.
 
