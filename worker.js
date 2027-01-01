@@ -61,7 +61,7 @@ export default {
         return json({ ok: true, message: "Enquiry received." }, 201);
       } catch (error) {
         console.error("Enquiry insert failed:", error);
-        return json({ ok: false, error: "We could not save your enquiry. Please call 08085557969." }, 500);
+        return json({ ok: false, error: "We could not save your enquiry. Please call +234 808 555 7969 or +234 705 524 4956." }, 500);
       }
     }
 
