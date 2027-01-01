@@ -1,32 +1,33 @@
-# 36 Connection Integrated Services – Website
+# 36 Connection Integrated Services
 
-Static multi-page site (HTML/CSS/JS). Each division has its own page; no long scrolling pages.
+Responsive multi-page business website for 36 Connection Integrated Services.
 
-## Files
-- index.html – home with five division tiles
-- real-estate.html, marketing.html, sand-dredging.html, agriculture.html, cleaning.html – division pages
-- contact.html – enquiry form saved to Supabase
-- css/style.css – navy and gold styling
-- js/config.js – Supabase URL and anon key (fill in)
-- js/main.js – form logic and active menu link
-- supabase/schema.sql – creates the enquiries table
+## Website
+- `index.html` – home page
+- `real-estate.html`, `marketing.html`, `sand-dredging.html`, `agriculture.html`, `cleaning.html` – service pages
+- `contact.html` – enquiry form
+- `css/style.css` – responsive white and navy styling
+- `js/main.js` – navigation and enquiry form client
+- `worker.js` – Cloudflare Worker API and static asset entry point
 
-## 1. Supabase
-1. Create a project named 36connection.
-2. SQL Editor > paste supabase/schema.sql > Run.
-3. Project Settings > API: copy Project URL and the anon public key into js/config.js.
+## Cloudflare deployment
+The production website is deployed on Cloudflare Workers with Workers Static Assets. The free `workers.dev` hostname is used until the customer purchases a domain.
 
-## 2. GitHub
-git init && git add . && git commit -m "Initial 36 Connection website"
-git branch -M main
-git remote add origin https://github.com/<your-username>/36connection.git
-git push -u origin main
+The enquiry form submits to the same-origin `/api/enquiries` endpoint. The Worker validates submissions and stores them in the dedicated Cloudflare D1 database named `36connection-db`.
 
-## 3. Cloudflare Pages (free)
-Workers & Pages > Create > Pages > Connect to Git > select the repo.
-Framework preset: None. Build command: empty. Output directory: /
-Deploy. You get 36connection.pages.dev.
+## Database
+Cloudflare D1 database: `36connection-db`
 
-## 4. Custom domain
-Add 36connection.blackorganization.org as a custom domain on the Pages project.
-If blackorganization.org DNS is on Cloudflare this is automatic; otherwise add a CNAME record 36connection pointing to 36connection.pages.dev.
+Table: `enquiries`
+- `id`
+- `name`
+- `phone`
+- `email`
+- `service`
+- `message`
+- `created_at`
+
+Do not place database credentials or private API tokens in frontend JavaScript or commit them to this repository.
+
+## Local preview
+Serve the repository root with any static HTTP server to preview the pages. The enquiry API requires the deployed Cloudflare Worker.
