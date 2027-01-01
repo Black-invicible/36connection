@@ -11,21 +11,12 @@ if (form) {
     const btn = form.querySelector("button");
     const data = Object.fromEntries(new FormData(form).entries());
 
-    if (!window.SUPABASE_URL || window.SUPABASE_URL.includes("YOUR-PROJECT")) {
-      status.textContent = "Online form is not connected yet. Please call 08085557969.";
-      return;
-    }
     btn.disabled = true;
     status.textContent = "Sending...";
     try {
-      const res = await fetch(window.SUPABASE_URL + "/rest/v1/enquiries", {
+      const res = await fetch("/api/enquiries", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": window.SUPABASE_ANON_KEY,
-          "Authorization": "Bearer " + window.SUPABASE_ANON_KEY,
-          "Prefer": "return=minimal"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: data.name,
           phone: data.phone,
@@ -34,7 +25,8 @@ if (form) {
           message: data.message || null
         })
       });
-      if (!res.ok) throw new Error(await res.text());
+      const result = await res.json();
+      if (!res.ok || !result.ok) throw new Error(result.error || "Submission failed");
       form.reset();
       status.textContent = "Thank you! We have received your enquiry and will contact you shortly.";
     } catch (err) {
