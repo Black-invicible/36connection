@@ -179,3 +179,5 @@ nav a:hover, nav a.active { color: var(--navy); background: #fff; box-shadow: in
 .btn:active{transform:translateY(1px) scale(.985)}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.service-visual img,.tile-photo{transition:none}}
 @media(max-width:560px){.service-visual{height:245px;margin:24px 0;border-radius:15px}.service-visual figcaption{left:12px;bottom:12px;font-size:11px}.tile-photo{height:88px}}
+
+/* January 2027 static asset routing release */
