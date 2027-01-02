@@ -1,5 +1,5 @@
 async function handleGoogleCredential(response){
- const status=document.getElementById("status");const token=document.querySelector('input[name="cf-turnstile-response"]')?.value||"";
+ const status=document.getElementById("status");const token=document.querySelector('[name="cf-turnstile-response"]')?.value?.trim()||"";
  if(!token){status.textContent="Please complete the security check first.";return;}
  status.textContent="Verifying your Google account…";
  try{const res=await fetch("/api/auth/google",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({credential:response.credential,turnstileToken:token})});const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.error||"Sign-in could not be completed.");showProfile(data.user);}
