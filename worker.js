@@ -65,6 +65,12 @@ export default {
       }
     }
 
-    return env.ASSETS.fetch(request);
+    // Serve the homepage explicitly at the root path, then fall back to the
+    // uploaded static asset bundle for every other public page and asset.
+    const assetUrl = new URL(request.url);
+    if (assetUrl.pathname === "/" || assetUrl.pathname === "") {
+      assetUrl.pathname = "/index.html";
+    }
+    return env.ASSETS.fetch(new Request(assetUrl.toString(), request));
   }
 };
