@@ -165,15 +165,15 @@ const readUserSession = async (request, env) => {
     return payload;
   }catch{return null;}
 };
-const accountPage = (siteKey, clientId) => \`<!doctype html>
+const accountPage = (siteKey, clientId) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Client account | 36 Connection</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f7f8fa;color:#102a50;font:15px Inter,system-ui,sans-serif;display:grid;place-items:center;padding:22px}.account{width:min(100%,480px);background:#fff;border:1px solid #e6eaf0;border-radius:22px;padding:clamp(24px,6vw,42px);box-shadow:0 20px 60px rgba(16,42,80,.09)}.brand{display:flex;align-items:center;gap:12px;margin-bottom:32px}.brand img{width:48px;height:48px;object-fit:contain;border:1px solid #c69a35;border-radius:12px}.brand b{display:block;letter-spacing:.12em}.brand small{font-size:10px;letter-spacing:.16em}.eyebrow{color:#b58a2c;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}h1{font-size:clamp(30px,7vw,42px);letter-spacing:-.05em;line-height:1.08;margin:10px 0 12px;color:#091b35}.lead{color:#66758b;line-height:1.7;margin:0 0 25px}.google-wrap{display:flex;justify-content:center;min-height:46px;margin:22px 0 16px}.turnstile-wrap{display:flex;justify-content:center;margin:18px 0}.status{min-height:24px;margin-top:16px;color:#102a50;font-size:13px;line-height:1.5}.back{display:inline-block;margin-top:18px;color:#102a50;font-weight:800;text-decoration:none}.account-card{display:none;padding:18px;background:#fffaf0;border:1px solid #ead9b2;border-radius:14px}.account-card strong{display:block;margin-bottom:6px}.signout{margin-top:15px;border:1px solid #c69a35;background:white;color:#102a50;border-radius:9px;padding:10px 15px;font-weight:800}.fine{font-size:11px;color:#8792a3;line-height:1.6;margin-top:22px;text-align:center}
 </style></head><body><main class="account"><a class="brand" href="/"><img src="https://raw.githubusercontent.com/Black-invicible/36connection/main/36-connection-logo.jpg" alt="36 Connection"><span><b>36 CONNECTION</b><small>INTEGRATED SERVICES</small></span></a>
 <div id="signin"><div class="eyebrow">Client access</div><h1>Connect with us.</h1><p class="lead">Create your 36 Connection client account or sign in securely with your Google account.</p>
-<div class="turnstile-wrap"><div class="cf-turnstile" data-sitekey="\${siteKey}" data-theme="light"></div></div>
-<div class="google-wrap"><div id="g_id_onload" data-client_id="\${clientId}" data-callback="handleGoogleCredential" data-auto_prompt="false"></div><div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline" data-text="continue_with" data-size="large" data-logo_alignment="left" data-width="320"></div></div>
+<div class="turnstile-wrap"><div class="cf-turnstile" data-sitekey="${siteKey}" data-theme="light"></div></div>
+<div class="google-wrap"><div id="g_id_onload" data-client_id="${clientId}" data-callback="handleGoogleCredential" data-auto_prompt="false"></div><div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline" data-text="continue_with" data-size="large" data-logo_alignment="left" data-width="320"></div></div>
 <div class="status" id="status" role="status" aria-live="polite">Complete the security check, then continue with Google.</div></div>
 <div class="account-card" id="profile"><strong id="welcome">You're signed in.</strong><span id="email"></span><br><button class="signout" id="signout">Sign out</button></div>
 <p class="fine">Your Google identity is verified by 36 Connection's server. We only use your basic profile details to manage your client account.</p><a class="back" href="/">← Back to website</a></main>
@@ -188,7 +188,7 @@ async function handleGoogleCredential(response){
 function showProfile(user){document.getElementById("signin").style.display="none";document.getElementById("profile").style.display="block";document.getElementById("welcome").textContent="Welcome, "+(user.name||"client")+".";document.getElementById("email").textContent=user.email;}
 document.getElementById("signout").addEventListener("click",async()=>{await fetch("/api/auth/logout",{method:"POST"});location.reload();});
 fetch("/api/auth/me").then(r=>r.json()).then(d=>{if(d.ok&&d.user)showProfile(d.user);}).catch(()=>{});
-</script></body></html>\`;
+</script></body></html>`;
 
 const adminPage = (sessionToken = "") => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/Black-invicible/36connection/main/36-connection-logo.jpg"><title>Admin Dashboard | 36 Connection</title>
