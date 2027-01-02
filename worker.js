@@ -293,14 +293,19 @@ const validAdminSession = async (request, env) => {
   if (!env.ADMIN_SESSION_SECRET) return false;
   const auth = request.headers.get("Authorization") || "";
   const cookie = request.headers.get("Cookie") || "";
-  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : ((cookie.match(/(?:^|;\\s*)36admin=([^;]+)/) || [])[1] || "");
-  if (!token) return false;
-  const parts = token.split(".");
-  if (parts.length !== 2 || !/^\\d+$/.test(parts[0])) return false;
-  const issued = Number(parts[0]);
-  if (!Number.isFinite(issued) || Date.now()-issued > 12*60*60*1000 || issued > Date.now()+60000) return false;
-  const expected = await signAdminSession(env, issued);
-  return safeEqual(token, expected);
+  const candidates = [];
+  if (auth.startsWith("Bearer ")) candidates.push(auth.slice(7).trim());
+  const cookieToken = (cookie.match(/(?:^|;\\s*)36admin=([^;]+)/) || [])[1] || "";
+  if (cookieToken) candidates.push(cookieToken);
+  for (const token of candidates) {
+    const parts = token.split(".");
+    if (parts.length !== 2 || !/^\\d+$/.test(parts[0])) continue;
+    const issued = Number(parts[0]);
+    if (!Number.isFinite(issued) || Date.now()-issued > 12*60*60*1000 || issued > Date.now()+60000) continue;
+    const expected = await signAdminSession(env, issued);
+    if (safeEqual(token, expected)) return true;
+  }
+  return false;
 };
 const adminUnauthorized = () => json({ok:false,error:"Please sign in to access the admin dashboard."},401);
 
