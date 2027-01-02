@@ -73,3 +73,44 @@ if (form) {
     }
   });
 }
+
+
+// Service photography and accessible reveal-on-scroll motion.
+const tilePhotos = {
+  "Real Estate Agent": "https://images.squarespace-cdn.com/content/v1/5bf1f2e531d4dfc4671fb81f/1551745132425-949IAGZT04DUBDRCLIGZ/Fort-Lauderdale-Architecture-Residential-Luxury-Real-Estate.jpg?format=1000w",
+  "General Marketing & Merchandising": "https://i0.wp.com/bestfitdigital.co/wp-content/uploads/2025/12/diverse-digital-marketing-team-collaborating-in-a-modern-office-setting-db439888-ca0b-4c79-8797-b16ed9af65b5.jpg?fit=1024%2C1024&ssl=1",
+  "Sand Dredging & Supply": "https://img.sbs.co.kr/newimg/news/20231130/201864391_1280.jpg",
+  "Agriculture": "https://www.leaderbrand.co.nz/app/uploads/2023/05/First-GCP-crop-harvest-smaller-004-scaled.jpg",
+  "House & Fumigation Cleaning": "https://superbosscommercialcleaning.com.au/images/13171e4c-3a01-4cfb-86f3-4b9404da9af3.jpg"
+};
+document.querySelectorAll(".tile").forEach(tile => {
+  const heading = tile.querySelector("h3")?.textContent.trim();
+  const src = tilePhotos[heading];
+  if (src && !tile.querySelector(".tile-photo")) {
+    const photo = document.createElement("img");
+    photo.className = "tile-photo";
+    photo.src = src;
+    photo.alt = heading + " service photography";
+    photo.loading = "lazy";
+    photo.decoding = "async";
+    tile.insertBefore(photo, tile.querySelector(".tile-icon") || tile.firstChild);
+  }
+});
+const revealTargets = document.querySelectorAll("main > *, .service-visual, .card, .enq, .contact-details, .location-card, .tile");
+revealTargets.forEach((el, index) => {
+  if (!el.classList.contains("reveal")) el.classList.add("reveal");
+  el.style.transitionDelay = Math.min(index % 5, 4) * 65 + "ms";
+});
+if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+  revealTargets.forEach(el => revealObserver.observe(el));
+} else {
+  revealTargets.forEach(el => el.classList.add("is-visible"));
+}
