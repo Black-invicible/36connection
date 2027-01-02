@@ -77,11 +77,11 @@ if (form) {
 
 // Service photography and accessible reveal-on-scroll motion.
 const tilePhotos = {
-  "Real Estate Agent": "https://images.squarespace-cdn.com/content/v1/5bf1f2e531d4dfc4671fb81f/1551745132425-949IAGZT04DUBDRCLIGZ/Fort-Lauderdale-Architecture-Residential-Luxury-Real-Estate.jpg?format=1000w",
-  "General Marketing & Merchandising": "https://i0.wp.com/bestfitdigital.co/wp-content/uploads/2025/12/diverse-digital-marketing-team-collaborating-in-a-modern-office-setting-db439888-ca0b-4c79-8797-b16ed9af65b5.jpg?fit=1024%2C1024&ssl=1",
-  "Sand Dredging & Supply": "https://img.sbs.co.kr/newimg/news/20231130/201864391_1280.jpg",
-  "Agriculture": "https://www.leaderbrand.co.nz/app/uploads/2023/05/First-GCP-crop-harvest-smaller-004-scaled.jpg",
-  "House & Fumigation Cleaning": "https://superbosscommercialcleaning.com.au/images/13171e4c-3a01-4cfb-86f3-4b9404da9af3.jpg"
+  "Real Estate Agent": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=85",
+  "General Marketing & Merchandising": "https://research.com/resized/uploads/e0984e73_11698_7dbfd98a69.webp?format=large",
+  "Sand Dredging & Supply": "https://ck-otto.ru/assets/mgr/technics/img2.jpg",
+  "Agriculture": "https://soilqualityknowledgebase.org.au/wp-content/uploads/2023/12/CTF1-e1702028518901.png",
+  "House & Fumigation Cleaning": "https://www.magitec.it/images/s-pulizie.webp"
 };
 document.querySelectorAll(".tile").forEach(tile => {
   const heading = tile.querySelector("h3")?.textContent.trim();
