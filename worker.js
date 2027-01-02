@@ -61,6 +61,58 @@ const renderServicePage = (pathname) => {
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 };
 
+
+const adminPage = () => \`<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Admin Dashboard | 36 Connection</title>
+<style>
+:root{--navy:#102a50;--deep:#091b35;--gold:#c69a35;--line:#e7ebf1;--muted:#66758b}*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--navy);font:15px Inter,system-ui,-apple-system,"Segoe UI",sans-serif}.shell{max-width:1200px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0 24px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.12em}.mark{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:12px;font-size:18px}.brand small{display:block;font-size:9px;letter-spacing:.18em;font-weight:700;margin-top:3px}.btn{border:1px solid var(--gold);background:#fff;color:var(--navy);border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer}.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}.btn:disabled{opacity:.5;cursor:wait}.intro{padding:30px 0 20px}.eyebrow{color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}.intro h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.04em;margin:8px 0}.intro p{color:var(--muted);margin:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.stat,.panel{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(16,42,80,.045)}.stat{padding:18px}.stat span{display:block;color:var(--muted);font-size:12px;font-weight:700}.stat strong{display:block;font-size:30px;margin-top:5px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0}.toolbar input,.toolbar select,.login input{min-height:44px;padding:10px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy);font:inherit}.toolbar input{flex:1;min-width:190px}.panel{overflow:hidden}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}.panel-head h2{font-size:17px;margin:0}.count{font-size:12px;color:var(--muted)}.items{display:grid}.item{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:16px;align-items:center;padding:17px 20px;border-bottom:1px solid var(--line);cursor:pointer}.item:last-child{border-bottom:0}.item:hover{background:#fcfcfd}.person{font-weight:850}.sub{display:block;color:var(--muted);font-size:12px;margin-top:4px;overflow-wrap:anywhere}.service{display:inline-block;border:1px solid #ead9b1;background:#fffdf7;color:var(--navy);padding:6px 9px;border-radius:20px;font-size:11px;font-weight:800}.date{font-size:12px;color:var(--muted)}.empty,.loading{padding:42px 20px;text-align:center;color:var(--muted)}.login-wrap{max-width:430px;margin:12vh auto;padding:28px;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 55px rgba(16,42,80,.08)}.login-wrap h1{margin:8px 0;font-size:28px}.login-wrap p{color:var(--muted);line-height:1.6}.login{display:grid;gap:12px;margin-top:22px}.login input{width:100%}.error{color:#9b3030;font-size:13px;min-height:18px}.hidden{display:none!important}.detail-backdrop{position:fixed;inset:0;background:rgba(9,27,53,.35);display:flex;justify-content:flex-end;z-index:10}.detail{background:#fff;width:min(520px,100%);height:100%;overflow:auto;padding:24px;box-shadow:-12px 0 35px rgba(0,0,0,.12)}.detail-top{display:flex;justify-content:space-between;align-items:center}.detail h2{font-size:26px;margin:22px 0 6px}.field{padding:15px 0;border-bottom:1px solid var(--line)}.field label{display:block;color:var(--gold);font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}.field p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}.detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}a{color:var(--navy)}@media(max-width:760px){.shell{padding:15px}.stats{grid-template-columns:repeat(2,1fr)}.item{grid-template-columns:1fr 1fr;gap:8px}.item .date{grid-column:1/-1}.panel-head{padding:15px}.intro{padding-top:24px}}@media(max-width:430px){.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:25px}.item{padding:14px}.toolbar>*{width:100%}.toolbar .btn{width:auto}}
+</style></head><body>
+<div id="loginScreen" class="login-wrap"><div class="brand"><span class="mark">36</span><span>CONNECTION<small>ADMINISTRATION</small></span></div><div class="intro"><div class="eyebrow">Private workspace</div><h1>Admin sign in</h1><p>Sign in to securely view customer enquiries and service requests.</p></div><form id="loginForm" class="login"><input id="password" type="password" autocomplete="current-password" placeholder="Admin password" required><button class="btn primary" type="submit">Sign in securely</button><div id="loginError" class="error" role="status"></div></form></div>
+<div id="app" class="hidden"><div class="shell"><header class="top"><div class="brand"><span class="mark">36</span><span>CONNECTION<small>INTEGRATED SERVICES · ADMIN</small></span></div><button class="btn" id="logout">Sign out</button></header><section class="intro"><div class="eyebrow">Management workspace</div><h1>Enquiry dashboard</h1><p>Review service requests submitted through the website.</p></section>
+<section class="stats"><div class="stat"><span>Total enquiries</span><strong id="total">0</strong></div><div class="stat"><span>Today</span><strong id="today">0</strong></div><div class="stat"><span>Services requested</span><strong id="services">0</strong></div><div class="stat"><span>Latest request</span><strong id="latest" style="font-size:17px">—</strong></div></section>
+<div class="toolbar"><input id="search" type="search" placeholder="Search name, phone, email or message"><select id="serviceFilter"><option value="">All services</option></select><button class="btn" id="refresh">Refresh</button><button class="btn" id="export">Export CSV</button></div>
+<section class="panel"><div class="panel-head"><h2>Customer requests</h2><span class="count" id="count">Loading…</span></div><div id="items" class="items"><div class="loading">Loading enquiries…</div></div></section><p class="sub" style="margin:18px 2px">Customer information is private. Keep exported records secure.</p></div></div>
+<div id="detailBackdrop" class="detail-backdrop hidden"><aside class="detail"><div class="detail-top"><span class="eyebrow">Enquiry details</span><button class="btn" id="closeDetail">Close</button></div><div id="detailContent"></div></aside></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);let records=[];
+function showApp(){ $('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');load();}
+async function api(path,options){const r=await fetch(path,Object.assign({credentials:'same-origin',headers:{'Content-Type':'application/json'}},options||{}));const data=await r.json().catch(()=>({}));if(r.status===401){$('app').classList.add('hidden');$('loginScreen').classList.remove('hidden');throw new Error('Please sign in again.');}if(!r.ok||!data.ok)throw new Error(data.error||'Request failed');return data;}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginForm').querySelector('button');b.disabled=true;$('loginError').textContent='';try{await api('/api/admin/login',{method:'POST',body:JSON.stringify({password:$('password').value})});$('password').value='';showApp();}catch(err){$('loginError').textContent=err.message;}finally{b.disabled=false;}});
+$('logout').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'});}catch(e){}records=[];$('app').classList.add('hidden');$('loginScreen').classList.remove('hidden');});
+async function load(){ $('items').innerHTML='<div class="loading">Loading enquiries…</div>';try{const d=await api('/api/admin/enquiries');records=d.enquiries||[];render();}catch(e){$('items').innerHTML='<div class="empty">'+escapeHtml(e.message)+'</div>';}}
+function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){const today=new Date().toISOString().slice(0,10);$('total').textContent=records.length;$('today').textContent=records.filter(x=>String(x.created_at||'').slice(0,10)===today).length;$('services').textContent=new Set(records.map(x=>x.service)).size;$('latest').textContent=records[0]?new Date(records[0].created_at).toLocaleDateString():'—';const opts=[...new Set(records.map(x=>x.service))].sort();const current=$('serviceFilter').value;$('serviceFilter').innerHTML='<option value="">All services</option>'+opts.map(x=>'<option>'+escapeHtml(x)+'</option>').join('');$('serviceFilter').value=current;
+const q=$('search').value.toLowerCase();const service=$('serviceFilter').value;const filtered=records.filter(x=>(!service||x.service===service)&&(!q||[x.name,x.phone,x.email,x.service,x.message].join(' ').toLowerCase().includes(q)));$('count').textContent=filtered.length+' of '+records.length+' requests';$('items').innerHTML=filtered.length?filtered.map((x)=>'<article class="item" data-id="'+escapeHtml(x.id)+'"><div><span class="person">'+escapeHtml(x.name)+'</span><span class="sub">'+escapeHtml(x.phone)+'</span></div><div><span class="service">'+escapeHtml(x.service)+'</span></div><div><span class="sub">'+escapeHtml(x.email||'No email supplied')+'</span></div><div class="date">'+escapeHtml(new Date(x.created_at).toLocaleString())+'</div></article>').join(''):'<div class="empty">No enquiries match this filter.</div>';}
+$('items').addEventListener('click',e=>{const item=e.target.closest('.item');if(!item)return;const x=records.find(r=>r.id===item.dataset.id);if(!x)return;$('detailContent').innerHTML='<h2>'+escapeHtml(x.name)+'</h2><span class="service">'+escapeHtml(x.service)+'</span>'+[['Phone',x.phone],['Email',x.email||'Not provided'],['Date received',new Date(x.created_at).toLocaleString()],['Message',x.message||'No message supplied']].map(([k,v])=>'<div class="field"><label>'+k+'</label><p>'+escapeHtml(v)+'</p></div>').join('')+'<div class="detail-actions"><a class="btn primary" href="tel:'+encodeURIComponent(x.phone)+'">Call customer</a>'+(x.email?'<a class="btn" href="mailto:'+encodeURIComponent(x.email)+'">Email customer</a>':'')+'</div>';$('detailBackdrop').classList.remove('hidden');});
+$('closeDetail').addEventListener('click',()=>$('detailBackdrop').classList.add('hidden'));$('detailBackdrop').addEventListener('click',e=>{if(e.target===$('detailBackdrop'))$('detailBackdrop').classList.add('hidden');});
+$('search').addEventListener('input',render);$('serviceFilter').addEventListener('change',render);$('refresh').addEventListener('click',load);
+$('export').addEventListener('click',()=>{const q=$('search').value.toLowerCase(),s=$('serviceFilter').value;const rows=records.filter(x=>(!s||x.service===s)&&(!q||[x.name,x.phone,x.email,x.service,x.message].join(' ').toLowerCase().includes(q)));const cols=['name','phone','email','service','message','created_at'];const csv=[cols.join(','),...rows.map(x=>cols.map(k=>'"'+String(x[k]||'').replace(/"/g,'""')+'"').join(','))].join('\\r\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='36-connection-enquiries.csv';a.click();URL.revokeObjectURL(a.href);});
+api('/api/admin/enquiries').then(d=>{records=d.enquiries||[];render();showApp();}).catch(()=>{});
+})();
+</script></body></html>\`;
+const base64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+const fromBase64url = (s) => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+const safeEqual = (a,b) => { if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false; let v=0; for(let i=0;i<a.length;i++) v |= a.charCodeAt(i)^b.charCodeAt(i); return v===0; };
+const signAdminSession = async (env, issued) => {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.ADMIN_SESSION_SECRET), {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(String(issued)));
+  return String(issued)+"."+base64url(sig);
+};
+const validAdminSession = async (request, env) => {
+  if (!env.ADMIN_SESSION_SECRET) return false;
+  const cookie = request.headers.get("Cookie") || "";
+  const match = cookie.match(/(?:^|;\\s*)36admin=([^;]+)/);
+  if (!match) return false;
+  const parts = match[1].split(".");
+  if (parts.length !== 2 || !/^\\d+$/.test(parts[0])) return false;
+  const issued = Number(parts[0]);
+  if (!Number.isFinite(issued) || Date.now()-issued > 12*60*60*1000 || issued > Date.now()+60000) return false;
+  const expected = await signAdminSession(env, issued);
+  return safeEqual(match[1], expected);
+};
+const adminUnauthorized = () => json({ok:false,error:"Please sign in to access the admin dashboard."},401);
+
 const clean = (value, max) => {
   if (typeof value !== "string") return "";
   return value.trim().slice(0, max);
@@ -69,6 +121,31 @@ const clean = (value, max) => {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    if (url.pathname === "/admin" || url.pathname === "/admin.html") {
+      return new Response(adminPage(), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Frame-Options":"DENY", "X-Content-Type-Options":"nosniff", "Referrer-Policy":"same-origin" } });
+    }
+    if (url.pathname === "/api/admin/login" && request.method === "POST") {
+      if (!env.ADMIN_PASSWORD || !env.ADMIN_SESSION_SECRET) return json({ok:false,error:"Admin access is not configured yet."},503);
+      let body; try { body=await request.json(); } catch { return json({ok:false,error:"Invalid request."},400); }
+      if (!safeEqual(String(body.password || ""), env.ADMIN_PASSWORD)) return json({ok:false,error:"Incorrect password."},401);
+      const token=await signAdminSession(env,Date.now());
+      return new Response(JSON.stringify({ok:true}),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":"36admin="+token+"; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=43200"}});
+    }
+    if (url.pathname.startsWith("/api/admin/")) {
+      if (!await validAdminSession(request,env)) return adminUnauthorized();
+      if (url.pathname === "/api/admin/logout" && request.method === "POST") {
+        return new Response(JSON.stringify({ok:true}),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":"36admin=; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0"}});
+      }
+      if (url.pathname === "/api/admin/enquiries" && request.method === "GET") {
+        try {
+          const result=await env.DB.prepare("SELECT id,name,phone,email,service,message,created_at FROM enquiries ORDER BY created_at DESC LIMIT 1000").all();
+          return json({ok:true,enquiries:result.results || []});
+        } catch(error) { console.error("Admin enquiry read failed:",error); return json({ok:false,error:"Could not load enquiries."},500); }
+      }
+      return json({ok:false,error:"Not found."},404);
+    }
+
 
     if (url.pathname === "/" || url.pathname === "/index.html") {
       return new Response(homePage(), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
