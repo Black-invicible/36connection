@@ -151,23 +151,28 @@ const adminPage = () => `<!doctype html>
 <script>
 (function(){
 const $=id=>document.getElementById(id);let records=[];
-function showApp(shouldLoad=true){ $('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');if(shouldLoad)load();}
+function showApp(shouldLoad=true){ $('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');if(shouldLoad){load();loadPosts();}}
 async function api(path,options){const r=await fetch(path,Object.assign({credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json'},mode:'same-origin'},options||{}));const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok)throw new Error(data.error||('Request failed ('+r.status+')'));return data;}
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const form=$('loginForm'),button=form.querySelector('button[type="submit"]'),error=$('loginError');
  const username=$('username').value.trim(),password=$('password').value;
  if(!username||!password){error.textContent='Enter both your admin email and password.';return;}
- button.disabled=true;button.textContent='Signing in…';error.textContent='';
+ button.disabled=true;button.textContent='Checking credentials…';error.textContent='Please wait while we verify your admin access.';
  try{
-   const response=await fetch('/api/admin/login',{method:'POST',credentials:'include',cache:'no-store',mode:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({username,password})});
+   const response=await fetch('/api/admin/login',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({username,password})});
    const result=await response.json().catch(()=>({}));
-   if(!response.ok||!result.ok)throw new Error(result.error||('Sign in failed ('+response.status+').'));
-   await api('/api/admin/enquiries');
-   await loadPosts();
+   if(!response.ok||!result.ok)throw new Error(result.error||('Sign in failed (HTTP '+response.status+').'));
+   error.textContent='Credentials accepted. Opening your dashboard…';
+   const check=await fetch('/api/admin/enquiries',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+   const data=await check.json().catch(()=>({}));
+   if(!check.ok||!data.ok)throw new Error(data.error||('Your login session was not accepted (HTTP '+check.status+').'));
+   records=data.enquiries||[];
    showApp(false);
+   render();
+   loadPosts();
  }catch(err){
-   error.textContent=err&&err.message?err.message:'Sign in failed. Please try again.';
+   error.textContent=(err&&err.message?err.message:'Sign in failed.')+' Your details have not been changed; please try again.';
  }finally{
    button.disabled=false;button.textContent='Sign in securely';
  }
@@ -188,9 +193,7 @@ function resetPost(){ $('postId').value='';$('postTitle').value='';$('postCatego
 async function savePost(status){const title=$('postTitle').value.trim();if(!title){$('postStatus').textContent='Enter a post title first.';return;}const buttons=[$('saveDraft'),$('publishPost')];buttons.forEach(b=>b.disabled=true);$('postStatus').textContent='Saving your post…';try{let attachment_key=null,attachment_name=null,attachment_type=null;const file=$('postFile').files[0];if(file){if(file.size>45*1024*1024)throw new Error('This file is larger than 45 MB.');const fd=new FormData();fd.append('file',file);const up=await fetch('/api/admin/upload',{method:'POST',credentials:'include',body:fd});const ud=await up.json().catch(()=>({}));if(!up.ok||!ud.ok)throw new Error(ud.error||'File upload failed.');attachment_key=ud.key;attachment_name=ud.filename;attachment_type=ud.content_type;}const payload={id:$('postId').value||null,title,category:$('postCategory').value,excerpt:$('postExcerpt').value,body:$('postBody').value,status,attachment_key,attachment_name,attachment_type};const d=await api('/api/admin/posts',{method:'POST',body:JSON.stringify(payload)});$('postStatus').textContent=status==='published'?'Published successfully. It is now live on the website.':'Draft saved.';resetPost();await loadPosts();}catch(e){$('postStatus').textContent=e.message;}finally{buttons.forEach(b=>b.disabled=false);}}
 $('saveDraft').addEventListener('click',()=>savePost('draft'));$('publishPost').addEventListener('click',()=>savePost('published'));$('clearPost').addEventListener('click',resetPost);
 $('adminPosts').addEventListener('click',async e=>{const edit=e.target.closest('[data-edit]');const del=e.target.closest('[data-delete]');if(edit){try{const d=await api('/api/admin/posts');const p=(d.posts||[]).find(x=>x.id===edit.dataset.edit);if(!p)return;$('postId').value=p.id;$('postTitle').value=p.title;$('postCategory').value=p.category;$('postExcerpt').value=p.excerpt||'';$('postBody').value=p.body||'';$('postStatus').textContent='Editing existing post. Choose Save draft or Publish to update it.';window.scrollTo({top:document.querySelector('.publish-panel').offsetTop,behavior:'smooth'});}catch(err){$('postStatus').textContent=err.message;}}if(del&&confirm('Delete this post from the website?')){try{await api('/api/admin/posts?id='+encodeURIComponent(del.dataset.delete),{method:'DELETE'});await loadPosts();}catch(err){$('postStatus').textContent=err.message;}}});
-loadPosts();
-
-api('/api/admin/enquiries').then(d=>{records=d.enquiries||[];render();showApp(false);}).catch(()=>{});
+api('/api/admin/enquiries').then(d=>{records=d.enquiries||[];render();showApp(false);loadPosts();}).catch(err=>{const message=err&&err.message?err.message:'Unable to verify the admin session.';$('loginError').textContent=message;});
 })();
 </script></body></html>`;
 const base64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
