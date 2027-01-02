@@ -76,9 +76,9 @@ const adminPage = () => `<!doctype html>
 <script>
 (function(){
 const $=id=>document.getElementById(id);let records=[];
-function showApp(){ $('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');load();}
-async function api(path,options){const r=await fetch(path,Object.assign({credentials:'same-origin',headers:{'Content-Type':'application/json'}},options||{}));const data=await r.json().catch(()=>({}));if(r.status===401){$('app').classList.add('hidden');$('loginScreen').classList.remove('hidden');throw new Error('Please sign in again.');}if(!r.ok||!data.ok)throw new Error(data.error||'Request failed');return data;}
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginForm').querySelector('button');b.disabled=true;$('loginError').textContent='';try{await api('/api/admin/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value})});$('password').value='';showApp();}catch(err){$('loginError').textContent=err.message;}finally{b.disabled=false;}});
+function showApp(shouldLoad=true){ $('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');if(shouldLoad)load();}
+async function api(path,options){const r=await fetch(path,Object.assign({credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json'},mode:'same-origin'},options||{}));const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok)throw new Error(data.error||('Request failed ('+r.status+')'));return data;}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginForm').querySelector('button');b.disabled=true;$('loginError').textContent='Checking credentials…';try{await api('/api/admin/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value})});$('loginError').textContent='Credentials accepted. Verifying secure session…';const d=await api('/api/admin/enquiries');records=d.enquiries||[];render();$('password').value='';$('loginError').textContent='';showApp(false);}catch(err){$('loginError').textContent='Sign-in could not complete: '+err.message+'. Please check that cookies are enabled for this site, then try again.';}finally{b.disabled=false;}});
 $('logout').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'});}catch(e){}records=[];$('app').classList.add('hidden');$('loginScreen').classList.remove('hidden');});
 async function load(){ $('items').innerHTML='<div class="loading">Loading enquiries…</div>';try{const d=await api('/api/admin/enquiries');records=d.enquiries||[];render();}catch(e){$('items').innerHTML='<div class="empty">'+escapeHtml(e.message)+'</div>';}}
 function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -88,7 +88,7 @@ $('items').addEventListener('click',e=>{const item=e.target.closest('.item');if(
 $('closeDetail').addEventListener('click',()=>$('detailBackdrop').classList.add('hidden'));$('detailBackdrop').addEventListener('click',e=>{if(e.target===$('detailBackdrop'))$('detailBackdrop').classList.add('hidden');});
 $('search').addEventListener('input',render);$('serviceFilter').addEventListener('change',render);$('refresh').addEventListener('click',load);
 $('export').addEventListener('click',()=>{const q=$('search').value.toLowerCase(),s=$('serviceFilter').value;const rows=records.filter(x=>(!s||x.service===s)&&(!q||[x.name,x.phone,x.email,x.service,x.message].join(' ').toLowerCase().includes(q)));const cols=['name','phone','email','service','message','created_at'];const csv=[cols.join(','),...rows.map(x=>cols.map(k=>'"'+String(x[k]||'').replace(/"/g,'""')+'"').join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='36-connection-enquiries.csv';a.click();URL.revokeObjectURL(a.href);});
-api('/api/admin/enquiries').then(d=>{records=d.enquiries||[];render();showApp();}).catch(()=>{});
+api('/api/admin/enquiries').then(d=>{records=d.enquiries||[];render();showApp(false);}).catch(()=>{});
 })();
 </script></body></html>`;
 const base64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -130,12 +130,12 @@ export default {
       let body; try { body=await request.json(); } catch { return json({ok:false,error:"Invalid request."},400); }
       if (!safeEqual(String(body.username || "").trim().toLowerCase(), env.ADMIN_USERNAME.toLowerCase()) || !safeEqual(String(body.password || ""), env.ADMIN_PASSWORD)) return json({ok:false,error:"Incorrect password."},401);
       const token=await signAdminSession(env,Date.now());
-      return new Response(JSON.stringify({ok:true}),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":"36admin="+token+"; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=43200"}});
+      return new Response(JSON.stringify({ok:true}),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":"36admin="+token+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=43200"}});
     }
     if (url.pathname.startsWith("/api/admin/")) {
       if (!await validAdminSession(request,env)) return adminUnauthorized();
       if (url.pathname === "/api/admin/logout" && request.method === "POST") {
-        return new Response(JSON.stringify({ok:true}),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":"36admin=; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0"}});
+        return new Response(JSON.stringify({ok:true}),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":"36admin=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"}});
       }
       if (url.pathname === "/api/admin/enquiries" && request.method === "GET") {
         try {
