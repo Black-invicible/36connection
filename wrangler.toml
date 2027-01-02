@@ -1,0 +1,19 @@
+# Cloudflare Worker for 36 Connection (API + static website).
+name = "36connection"
+main = "worker.js"
+compatibility_date = "2026-12-30"
+workers_dev = true
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "36connection-db"
+database_id = "d5ef7033-c8f6-45e1-aafa-150b36b86919"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "36connection-media"
