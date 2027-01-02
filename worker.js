@@ -18,8 +18,7 @@ body{margin:0;background:#fff;color:#102a50;font-family:Inter,system-ui,-apple-s
 .fallback-home .brand b{display:block;letter-spacing:.12em}.fallback-home .brand small{display:block;font-size:10px;letter-spacing:.16em}
 .fallback-home nav{display:flex;flex-wrap:wrap;gap:8px}.fallback-home nav a{color:#102a50;text-decoration:none;font-size:13px;font-weight:700;padding:8px}
 .fallback-home main{width:min(1040px,calc(100% - 36px));margin:50px auto 70px;flex:1}
- .fallback-home .home-logo-showcase{display:flex;justify-content:center;align-items:center;margin:0 auto 34px;padding:18px;width:min(100%,320px);min-height:250px;border:1px solid #c69a35;border-radius:24px;background:#fff;box-shadow:0 16px 40px rgba(16,42,80,.09)}.fallback-home .home-logo-showcase img{display:block;width:100%;height:250px;object-fit:contain}
-.fallback-home .eyebrow{color:#c69a35;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+ .fallback-home .eyebrow{color:#c69a35;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .fallback-home h1{margin:14px 0;color:#091b35;font-size:clamp(38px,7vw,68px);line-height:1.05}
 .fallback-home .lead{max-width:700px;color:#102a50;font-size:18px;line-height:1.7}
 .fallback-home .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:34px 0}
@@ -49,7 +48,7 @@ body{margin:0;background:#fff;color:#102a50;font-family:Inter,system-ui,-apple-s
 <body><div class="screen fallback-home">
 <header class="topbar"><a class="brand" href="/"><span class="mark"><img src="https://raw.githubusercontent.com/Black-invicible/36connection/main/36-connection-logo.jpg" alt="36 Connection logo"></span><span><b>CONNECTION</b><small>INTEGRATED SERVICES</small></span></a>
 <nav><a href="/real-estate.html">Real Estate</a><a href="/marketing.html">Marketing</a><a href="/sand-dredging.html">Sand &amp; Dredging</a><a href="/agriculture.html">Agriculture</a><a href="/cleaning.html">Cleaning</a><a href="/contact.html">Contact</a></nav></header>
-<main><div class="home-logo-showcase"><img src="https://raw.githubusercontent.com/Black-invicible/36connection/main/36-connection-logo.jpg" alt="36 Connection Integrated Services company logo" fetchpriority="high"></div><section class="home-hero">
+<main><section class="home-hero">
   <div class="hero-copy">
     <div class="eyebrow">Integrated Solutions · Reliable Service</div>
     <h1>One connection.<br><span>Many solutions.</span></h1>
@@ -94,10 +93,39 @@ const SITE_MAIN_JS = "const current = location.pathname.split(\"/\").pop() || \"
 const renderServicePage = (pathname) => {
   const source = SERVICE_PAGES[pathname];
   if (!source) return null;
-  const html = source
-    .replace(/<link rel="stylesheet" href="css\/style\.css">/i, "<style>" + SITE_CSS + "</style>")
-    .replace(/<script src="js\/config\.js"><\/script>/i, "<script>" + SITE_CONFIG_JS + "<\/script>")
-    .replace(/<script src="js\/main\.js"><\/script>/i, "<script>" + SITE_MAIN_JS + "<\/script>");
+  const isContact = pathname === "/contact.html";
+  let page = source.replace("<main>", '<main class="service-page">');
+  if (!isContact) {
+    const leadStart = page.indexOf('<p class="lead">');
+    const leadEnd = page.indexOf("</p>", leadStart);
+    if (leadStart >= 0 && leadEnd >= 0) {
+      const insertAt = leadEnd + 4;
+      page = page.slice(0, insertAt) + '\n  <div class="service-points"><span><b>01</b> Clear communication</span><span><b>02</b> Practical solutions</span><span><b>03</b> Local service team</span></div>' + page.slice(insertAt);
+    }
+    page = page.replace('<a class="btn" href="contact.html">Request this service</a>', '<section class="service-cta"><div><span class="eyebrow">LET’S GET STARTED</span><h2>Ready to discuss your project?</h2><p>Tell us what you need. Our team will help you take the next step.</p></div><a class="btn" href="/contact.html">Request this service <span aria-hidden="true">→</span></a></section>');
+  }
+  const serviceCss = `
+    .service-page{max-width:1120px;margin:42px auto 76px;padding:0 24px}
+    .service-page>.eyebrow{display:inline-flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid rgba(198,154,53,.38);border-radius:999px;background:#fffaf0;color:#9b741f;letter-spacing:.14em}
+    .service-page>h1{max-width:850px;margin:18px 0 12px;font-size:clamp(36px,6vw,62px);line-height:1.04;letter-spacing:-.055em;color:#091b35}
+    .service-page>.lead{max-width:820px;font-size:clamp(16px,2vw,19px);line-height:1.75;color:#53647b}
+    .service-points{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 30px}
+    .service-points span{display:flex;align-items:center;gap:9px;padding:11px 14px;border:1px solid #e7ebf1;border-radius:12px;background:#fff;color:#102a50;font-size:13px;font-weight:700}
+    .service-points b{color:#c69a35;font-size:11px;letter-spacing:.08em}
+    .service-page .service-visual{max-width:none;height:clamp(260px,43vw,480px);margin:24px 0 32px;border-radius:22px}
+    .service-page .card{max-width:none!important;margin:28px 0!important;padding:clamp(22px,4vw,36px)!important;border:1px solid #e7ebf1;border-radius:20px;background:linear-gradient(145deg,#fff,#fbfcff);box-shadow:0 14px 38px rgba(16,42,80,.055)}
+    .service-page .card h3{margin:0 0 18px;color:#102a50;font-size:23px}
+    .service-page .card ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;padding-left:20px;line-height:1.65}
+    .service-page .card li::marker{color:#c69a35}
+    .service-cta{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:36px 0 10px;padding:clamp(22px,4vw,38px);border-radius:22px;background:#102a50;color:#fff;box-shadow:0 18px 42px rgba(16,42,80,.15)}
+    .service-cta .eyebrow{color:#e0bd6b}.service-cta h2{margin:9px 0;font-size:clamp(24px,4vw,34px);letter-spacing:-.035em}.service-cta p{margin:0;color:#d8e0eb;line-height:1.6}
+    .service-cta .btn{flex-shrink:0;background:#fff;color:#102a50;border-color:#c69a35;padding:14px 20px}
+    @media(max-width:650px){.service-page{margin:28px auto 52px;padding:0 18px}.service-page .card ul{grid-template-columns:1fr}.service-cta{align-items:flex-start;flex-direction:column}.service-cta .btn{width:100%;text-align:center}.service-points{display:grid;grid-template-columns:1fr}.service-page .service-visual{height:250px}}
+  `;
+  const html = page
+    .replace('<link rel="stylesheet" href="css/style.css">', "<style>" + SITE_CSS + serviceCss + "</style>")
+    .replace('<script src="js/config.js"></script>', "<script>" + SITE_CONFIG_JS + "</script>")
+    .replace('<script src="js/main.js"></script>', "<script>" + SITE_MAIN_JS + "</script>");
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 };
 
