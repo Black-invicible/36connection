@@ -147,9 +147,15 @@ const hmacUser = async (env, value) => {
   const key = await crypto.subtle.importKey("raw",new TextEncoder().encode(env.APP_SESSION_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
   return userBase64url(new Uint8Array(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(value))));
 };
-const createUserSession = async (env, user) => {
-  const payload = userBase64url(new TextEncoder().encode(JSON.stringify({sub:user.id,email:user.email,exp:Math.floor(Date.now()/1000)+30*24*60*60})));
+const createUserSession = async (env, user, deviceName = "Unknown device") => {
+  const payload = userBase64url(new TextEncoder().encode(JSON.stringify({sub:user.id,email:user.email,deviceName,exp:Math.floor(Date.now()/1000)+30*24*60*60})));
   return payload+"."+await hmacUser(env,payload);
+};
+const getClientDeviceName = (ua = "") => {
+  const s=String(ua).toLowerCase();
+  const os=s.includes("android")?"Android":s.includes("iphone")?"iPhone":s.includes("ipad")?"iPad":s.includes("windows")?"Windows":s.includes("mac os")?"Mac":s.includes("linux")?"Linux":"Unknown device";
+  const browser=s.includes("edg/")?"Edge":s.includes("opr/")?"Opera":s.includes("firefox/")?"Firefox":s.includes("chrome/")?"Chrome":s.includes("safari/")?"Safari":"Browser";
+  return os+" · "+browser;
 };
 const readUserSession = async (request, env) => {
   if (!env.APP_SESSION_SECRET) return null;
@@ -175,7 +181,7 @@ const accountPage = (siteKey, clientId) => `<!doctype html>
 <div class="turnstile-wrap"><div class="cf-turnstile" data-sitekey="${siteKey}" data-theme="light"></div></div>
 <div class="google-wrap"><div id="g_id_onload" data-client_id="${clientId}" data-callback="handleGoogleCredential" data-auto_prompt="false"></div><div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline" data-text="continue_with" data-size="large" data-logo_alignment="left" data-width="320"></div></div>
 <div class="status" id="status" role="status" aria-live="polite">Complete the security check, then continue with Google.</div></div>
-<section class="account-card" id="profile" aria-label="Your client profile"><div class="eyebrow">Your account</div><h1 style="font-size:30px;margin:8px 0 20px">Client profile</h1><div class="profile-heading"><img class="profile-avatar" id="avatar" alt="Your Google profile photo"><span class="profile-avatar-fallback" id="avatarFallback" aria-hidden="true">36</span><div><strong id="welcome">Your profile</strong><small>36 Connection client</small></div></div><div class="profile-field"><label>Full name</label><span id="profileName">—</span></div><div class="profile-field"><label>Email address</label><span id="email">—</span></div><div class="profile-status">Google account verified</div><br><button class="signout" id="signout">Sign out</button></section>
+<section class="account-card" id="profile" aria-label="Your client profile"><div class="eyebrow">Your account</div><h1 style="font-size:30px;margin:8px 0 20px">Client profile</h1><div class="profile-heading"><img class="profile-avatar" id="avatar" alt="Your Google profile photo"><span class="profile-avatar-fallback" id="avatarFallback" aria-hidden="true">36</span><div><strong id="welcome">Your profile</strong><small>36 Connection client</small></div></div><div class="profile-field"><label>Full name</label><span id="profileName">—</span></div><div class="profile-field"><label>Email address</label><span id="email">—</span></div><div class="profile-field"><label>Sign-in device</label><span id="deviceName">This device</span></div><div class="profile-status" id="profileStatus">Google account verified</div><br><button class="signout" id="signout">Sign out</button></section>
 <p class="fine">Your Google identity is verified by 36 Connection's server. We only use your basic profile details to manage your client account.</p><a class="back" href="/">← Back to website</a></main>
 <script>
 async function handleGoogleCredential(response){
@@ -185,9 +191,9 @@ async function handleGoogleCredential(response){
  try{const res=await fetch("/api/auth/google",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({credential:response.credential,turnstileToken:token})});const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.error||"Sign-in could not be completed.");showProfile(data.user);}
  catch(e){status.textContent=e.message||"Sign-in failed. Please try again.";if(window.turnstile)turnstile.reset();}
 }
-function showProfile(user){document.getElementById("signin").style.display="none";document.getElementById("profile").style.display="block";const name=String(user.name||"36 Connection Client");document.getElementById("welcome").textContent="Welcome, "+name+".";document.getElementById("profileName").textContent=name;document.getElementById("email").textContent=user.email||"Email unavailable";const avatar=document.getElementById("avatar"),fallback=document.getElementById("avatarFallback");if(user.picture&&/^https:\/\//i.test(user.picture)){avatar.src=user.picture;avatar.style.display="block";fallback.style.display="none";avatar.onerror=()=>{avatar.style.display="none";fallback.style.display="flex";};}else{avatar.style.display="none";fallback.style.display="flex";}}
+function showProfile(user){document.getElementById("signin").style.display="none";document.getElementById("profile").style.display="block";const name=String(user.name||"36 Connection Client");document.getElementById("welcome").textContent="Welcome back, "+name+".";document.getElementById("profileName").textContent=name;document.getElementById("email").textContent=user.email||"Email unavailable";document.getElementById("deviceName").textContent=user.deviceName||"This device";document.getElementById("profileStatus").textContent=user.returning?"Returning client · recognised account":"Google account verified";const avatar=document.getElementById("avatar"),fallback=document.getElementById("avatarFallback");if(user.picture&&/^https:\/\//i.test(user.picture)){avatar.src=user.picture;avatar.style.display="block";fallback.style.display="none";avatar.onerror=()=>{avatar.style.display="none";fallback.style.display="flex";};}else{avatar.style.display="none";fallback.style.display="flex";}}
 document.getElementById("signout").addEventListener("click",async()=>{await fetch("/api/auth/logout",{method:"POST"});location.reload();});
-fetch("/api/auth/me").then(r=>r.json()).then(d=>{if(d.ok&&d.user)showProfile(d.user);}).catch(()=>{});
+fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(d=>{if(d.ok&&d.user)showProfile(d.user);}).catch(()=>{});
 </script></body></html>`;
 
 const adminPage = (sessionToken = "") => `<!doctype html>
@@ -292,7 +298,7 @@ export default {
       const session=await readUserSession(request,env);
       if(!session)return json({ok:true,user:null});
       const user=await env.DB.prepare("SELECT id,email,name,picture FROM users WHERE id=?").bind(session.sub).first();
-      return json({ok:true,user:user||null});
+      return json({ok:true,user:user?{...user,returning:true,deviceName:session.deviceName||"This device"}:null});
     }
     if (url.pathname === "/api/auth/logout" && request.method === "POST") {
       return new Response(JSON.stringify({ok:true}),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":"36user=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"}});
@@ -316,10 +322,17 @@ export default {
         const issuer=["accounts.google.com","https://accounts.google.com"];
         if(claims.aud!==env.GOOGLE_CLIENT_ID||!issuer.includes(claims.iss)||Number(claims.exp)<=Math.floor(Date.now()/1000)||claims.email_verified!=="true"&&claims.email_verified!==true||!claims.sub||!claims.email)return json({ok:false,error:"The Google account verification was not valid."},401);
         const email=clean(claims.email,254).toLowerCase();const name=clean(claims.name||claims.given_name||"36 Connection Client",120);const picture=clean(claims.picture||"",1000);const id="google_"+claims.sub;
-        await env.DB.prepare("INSERT INTO users (id,google_sub,email,name,picture,last_login_at) VALUES (?,?,?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now')) ON CONFLICT(google_sub) DO UPDATE SET email=excluded.email,name=excluded.name,picture=excluded.picture,last_login_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(id,claims.sub,email,name,picture||null).run();
+        const existing=await env.DB.prepare("SELECT id FROM users WHERE google_sub=? OR email=? LIMIT 1").bind(claims.sub,email).first();
+        const returning=!!existing;
+        if(existing){
+          await env.DB.prepare("UPDATE users SET google_sub=?,email=?,name=?,picture=?,last_login_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(claims.sub,email,name,picture||null,existing.id).run();
+        }else{
+          await env.DB.prepare("INSERT INTO users (id,google_sub,email,name,picture,last_login_at) VALUES (?,?,?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now'))").bind(id,claims.sub,email,name,picture||null).run();
+        }
         const user=await env.DB.prepare("SELECT id,email,name,picture FROM users WHERE google_sub=?").bind(claims.sub).first();
-        const session=await createUserSession(env,user);
-        return new Response(JSON.stringify({ok:true,user}),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":"36user="+session+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000"}});
+        const deviceName=getClientDeviceName(request.headers.get("User-Agent")||"");
+        const session=await createUserSession(env,user,deviceName);
+        return new Response(JSON.stringify({ok:true,user:{...user,returning,deviceName}}),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":"36user="+session+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000"}});
       }catch(error){console.error("Google sign-in failed:",error);return json({ok:false,error:"We could not complete sign-in. Please try again."},500);}
     }
 
