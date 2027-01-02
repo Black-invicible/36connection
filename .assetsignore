@@ -1,0 +1,10 @@
+# Keep Worker source and deployment/configuration files out of public assets.
+worker.js
+wrangler.toml
+.assetsignore
+.git/**
+.github/**
+node_modules/**
+*.patch
+*.md
+.env*
