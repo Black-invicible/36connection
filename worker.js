@@ -153,7 +153,26 @@ const adminPage = () => `<!doctype html>
 const $=id=>document.getElementById(id);let records=[];
 function showApp(shouldLoad=true){ $('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');if(shouldLoad)load();}
 async function api(path,options){const r=await fetch(path,Object.assign({credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json'},mode:'same-origin'},options||{}));const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok)throw new Error(data.error||('Request failed ('+r.status+')'));return data;}
-// Allow the browser to submit the form natively. The Worker sets the HttpOnly session cookie and redirects back to /admin.
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=$('loginForm'),button=form.querySelector('button[type="submit"]'),error=$('loginError');
+ const username=$('username').value.trim(),password=$('password').value;
+ if(!username||!password){error.textContent='Enter both your admin email and password.';return;}
+ button.disabled=true;button.textContent='Signing in…';error.textContent='';
+ try{
+   const response=await fetch('/api/admin/login',{method:'POST',credentials:'include',cache:'no-store',mode:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({username,password})});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.ok)throw new Error(result.error||('Sign in failed ('+response.status+').'));
+   await api('/api/admin/enquiries');
+   await loadPosts();
+   showApp(false);
+ }catch(err){
+   error.textContent=err&&err.message?err.message:'Sign in failed. Please try again.';
+ }finally{
+   button.disabled=false;button.textContent='Sign in securely';
+ }
+});
+// If a valid session already exists, open the dashboard automatically.
 $('logout').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'});}catch(e){}records=[];$('app').classList.add('hidden');$('loginScreen').classList.remove('hidden');});
 async function load(){ $('items').innerHTML='<div class="loading">Loading enquiries…</div>';try{const d=await api('/api/admin/enquiries');records=d.enquiries||[];render();}catch(e){$('items').innerHTML='<div class="empty">'+escapeHtml(e.message)+'</div>';}}
 function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
