@@ -183,18 +183,7 @@ const accountPage = (siteKey, clientId) => `<!doctype html>
 <div class="status" id="status" role="status" aria-live="polite">Complete the security check, then continue with Google.</div></div>
 <section class="account-card" id="profile" aria-label="Your client profile"><div class="eyebrow">Your account</div><h1 style="font-size:30px;margin:8px 0 20px">Client profile</h1><div class="profile-heading"><img class="profile-avatar" id="avatar" alt="Your Google profile photo"><span class="profile-avatar-fallback" id="avatarFallback" aria-hidden="true">36</span><div><strong id="welcome">Your profile</strong><small>36 Connection client</small></div></div><div class="profile-field"><label>Full name</label><span id="profileName">—</span></div><div class="profile-field"><label>Email address</label><span id="email">—</span></div><div class="profile-field"><label>Sign-in device</label><span id="deviceName">This device</span></div><div class="profile-status" id="profileStatus">Google account verified</div><br><button class="signout" id="signout">Sign out</button></section>
 <p class="fine">Your Google identity is verified by 36 Connection's server. We only use your basic profile details to manage your client account.</p><a class="back" href="/">← Back to website</a></main>
-<script>
-async function handleGoogleCredential(response){
- const status=document.getElementById("status");const token=document.querySelector('input[name="cf-turnstile-response"]')?.value||"";
- if(!token){status.textContent="Please complete the security check first.";return;}
- status.textContent="Verifying your Google account…";
- try{const res=await fetch("/api/auth/google",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({credential:response.credential,turnstileToken:token})});const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.error||"Sign-in could not be completed.");showProfile(data.user);}
- catch(e){status.textContent=e.message||"Sign-in failed. Please try again.";if(window.turnstile)turnstile.reset();}
-}
-function showProfile(user){document.getElementById("signin").style.display="none";document.getElementById("profile").style.display="block";const name=String(user.name||"36 Connection Client");document.getElementById("welcome").textContent="Welcome back, "+name+".";document.getElementById("profileName").textContent=name;document.getElementById("email").textContent=user.email||"Email unavailable";document.getElementById("deviceName").textContent=user.deviceName||"This device";document.getElementById("profileStatus").textContent=user.returning?"Returning client · recognised account":"Google account verified";const avatar=document.getElementById("avatar"),fallback=document.getElementById("avatarFallback");if(user.picture&&/^https:\/\//i.test(user.picture)){avatar.src=user.picture;avatar.style.display="block";fallback.style.display="none";avatar.onerror=()=>{avatar.style.display="none";fallback.style.display="flex";};}else{avatar.style.display="none";fallback.style.display="flex";}}
-document.getElementById("signout").addEventListener("click",async()=>{await fetch("/api/auth/logout",{method:"POST"});location.reload();});
-fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(d=>{if(d.ok&&d.user)showProfile(d.user);}).catch(()=>{});
-</script></body></html>`;
+<script src="/js/account.js" defer></script></body></html>`;
 
 const adminPage = (sessionToken = "") => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/Black-invicible/36connection/main/36-connection-logo.jpg"><title>Admin Dashboard | 36 Connection</title>
@@ -225,7 +214,7 @@ $('loginForm').addEventListener('submit',async e=>{
    if(!response.ok||!result.ok)throw new Error(result.error||('Sign in failed (HTTP '+response.status+').'));
    adminToken=result.token||'';
    error.textContent='Credentials accepted. Opening your dashboard…';
-   const check=await fetch('/api/admin/enquiries',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+   const check=await fetch('/api/admin/enquiries',{credentials:'same-origin',cache:'no-store',headers:Object.assign({'Accept':'application/json'},adminToken?{'Authorization':'Bearer '+adminToken}:{})});
    const data=await check.json().catch(()=>({}));
    if(!check.ok||!data.ok)throw new Error(data.error||('Your login session was not accepted (HTTP '+check.status+').'));
    records=data.enquiries||[];
@@ -295,11 +284,11 @@ const validAdminSession = async (request, env) => {
   const cookie = request.headers.get("Cookie") || "";
   const candidates = [];
   if (auth.startsWith("Bearer ")) candidates.push(auth.slice(7).trim());
-  const cookieToken = (cookie.match(/(?:^|;\\s*)36admin=([^;]+)/) || [])[1] || "";
+  const cookieToken = (cookie.match(/(?:^|;\s*)36admin=([^;]+)/) || [])[1] || "";
   if (cookieToken) candidates.push(cookieToken);
   for (const token of candidates) {
     const parts = token.split(".");
-    if (parts.length !== 2 || !/^\\d+$/.test(parts[0])) continue;
+    if (parts.length !== 2 || !/^\d+$/.test(parts[0])) continue;
     const issued = Number(parts[0]);
     if (!Number.isFinite(issued) || Date.now()-issued > 12*60*60*1000 || issued > Date.now()+60000) continue;
     const expected = await signAdminSession(env, issued);
@@ -343,7 +332,7 @@ export default {
         const remoteIp=request.headers.get("CF-Connecting-IP");if(remoteIp)verifyForm.set("remoteip",remoteIp);
         const challenge=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:verifyForm});
         const challengeData=await challenge.json();
-        if(!challengeData.success||challengeData.hostname!=="36connection.blackorganizationctblack.workers.dev")return json({ok:false,error:"Security check failed. Please try again."},403);
+        if(!challengeData.success||challengeData.hostname!==url.hostname)return json({ok:false,error:"Security check failed. Please try again."},403);
         const googleResponse=await fetch("https://oauth2.googleapis.com/tokeninfo?id_token="+encodeURIComponent(credential));
         if(!googleResponse.ok)return json({ok:false,error:"Google could not verify this sign-in. Please try again."},401);
         const claims=await googleResponse.json();
