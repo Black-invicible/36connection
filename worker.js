@@ -52,7 +52,6 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 <style>
 .public-posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.public-post{border:1px solid #e4e8ef;border-radius:15px;padding:14px;background:#fff;box-shadow:0 8px 24px rgba(16,42,80,.05)}.public-post img,.public-post video{width:100%;max-height:230px;object-fit:cover;border-radius:10px;background:#f5f6f8}.public-post h3{margin:10px 0 6px;color:#102a50}.public-post p{color:#52627a;line-height:1.6}.public-post a{color:#102a50;font-weight:800}.post-meta{font-size:11px;color:#b58a2c;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-top:10px}.download-link{display:block;padding:18px;background:#f8f9fb;border-radius:10px}
 </style>
-</a></main>
 <footer class="footer"><span><strong>36 Connection Integrated Services</strong> · Lagos &amp; Ogun State, Nigeria</span><span><a href="tel:+2348085557969">+234 808 555 7969</a> · <a href="tel:+2347055244956">+234 705 524 4956</a> · <a href="mailto:ayoolu47@gmail.com">ayoolu47@gmail.com</a></span></footer>
 </div></body></html>`;
 
