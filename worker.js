@@ -55,7 +55,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/" || url.pathname === "/index.html") {\n      return new Response(homePage(), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });\n    }\n\n    if (url.pathname === "/api/health" && request.method === "GET") {
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      return new Response(homePage(), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    }
+
+    if (url.pathname === "/api/health" && request.method === "GET") {
       return json({ ok: true, service: "36 Connection API", database: "connected" });
     }
 
