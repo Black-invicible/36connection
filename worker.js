@@ -18,6 +18,7 @@ body{margin:0;background:#fff;color:#102a50;font-family:Inter,system-ui,-apple-s
 .fallback-home .brand b{display:block;letter-spacing:.12em}.fallback-home .brand small{display:block;font-size:10px;letter-spacing:.16em}
 .fallback-home nav{display:flex;flex-wrap:wrap;gap:8px}.fallback-home nav a{color:#102a50;text-decoration:none;font-size:13px;font-weight:700;padding:8px}
 .fallback-home main{width:min(1040px,calc(100% - 36px));margin:50px auto 70px;flex:1}
+ .fallback-home .home-logo-showcase{display:flex;justify-content:center;align-items:center;margin:0 auto 34px;padding:18px;width:min(100%,320px);min-height:250px;border:1px solid #c69a35;border-radius:24px;background:#fff;box-shadow:0 16px 40px rgba(16,42,80,.09)}.fallback-home .home-logo-showcase img{display:block;width:100%;height:250px;object-fit:contain}
 .fallback-home .eyebrow{color:#c69a35;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .fallback-home h1{margin:14px 0;color:#091b35;font-size:clamp(38px,7vw,68px);line-height:1.05}
 .fallback-home .lead{max-width:700px;color:#102a50;font-size:18px;line-height:1.7}
@@ -34,7 +35,7 @@ body{margin:0;background:#fff;color:#102a50;font-family:Inter,system-ui,-apple-s
 <body><div class="screen fallback-home">
 <header class="topbar"><a class="brand" href="/"><span class="mark"><img src="https://raw.githubusercontent.com/Black-invicible/36connection/main/36-connection-logo.jpg" alt="36 Connection logo"></span><span><b>CONNECTION</b><small>INTEGRATED SERVICES</small></span></a>
 <nav><a href="/real-estate.html">Real Estate</a><a href="/marketing.html">Marketing</a><a href="/sand-dredging.html">Sand &amp; Dredging</a><a href="/agriculture.html">Agriculture</a><a href="/cleaning.html">Cleaning</a><a href="/contact.html">Contact</a></nav></header>
-<main><div class="eyebrow">Integrated Solutions · Reliable Service</div><h1>Our Services</h1>
+<main><div class="home-logo-showcase"><img src="https://raw.githubusercontent.com/Black-invicible/36connection/main/36-connection-logo.jpg" alt="36 Connection Integrated Services company logo" fetchpriority="high"></div><div class="eyebrow">Integrated Solutions · Reliable Service</div><h1>Our Services</h1>
 <p class="lead">Equipment and services across five divisions. Choose a division to see what we offer.</p>
 <div class="tiles">
 <a class="tile" href="/real-estate.html"><img class="tile-photo" src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="Modern residential property"><span class="num">01</span><h3>Real Estate Agent</h3></a>
