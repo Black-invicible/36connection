@@ -102,7 +102,7 @@ const signAdminSession = async (env, issued) => {
 const validAdminSession = async (request, env) => {
   if (!env.ADMIN_SESSION_SECRET) return false;
   const cookie = request.headers.get("Cookie") || "";
-  const match = cookie.match(/(?:^|;\\s*)36admin=([^;]+)/);
+  const match = cookie.match(/(?:^|;\s*)36admin=([^;]+)/);
   if (!match) return false;
   const parts = match[1].split(".");
   if (parts.length !== 2 || !/^\d+$/.test(parts[0])) return false;
