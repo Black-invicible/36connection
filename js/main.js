@@ -114,3 +114,12 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
 } else {
   revealTargets.forEach(el => el.classList.add("is-visible"));
 }
+
+/* Persistent quick-contact actions for mobile and desktop. */
+if (!document.querySelector(".quick-contact")) {
+  const quick = document.createElement("aside");
+  quick.className = "quick-contact";
+  quick.setAttribute("aria-label", "Quick contact");
+  quick.innerHTML = '<a class="quick-call" href="tel:+2348085557969"><span aria-hidden="true">☎</span><span>Call us</span></a><a class="quick-whatsapp" href="https://wa.me/2348085557969?text=Hello%2036%20Connection%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◉</span><span>WhatsApp</span></a>';
+  document.body.appendChild(quick);
+}
