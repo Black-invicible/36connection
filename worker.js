@@ -54,7 +54,7 @@ body{margin:0;background:#fff;color:#102a50;font-family:Inter,system-ui,-apple-s
 </head>
 <body><div class="screen fallback-home">
 <header class="topbar"><a class="brand" href="/"><span class="mark"><img src="https://raw.githubusercontent.com/Black-invicible/36connection/main/36-connection-logo.jpg" alt="36 Connection logo"></span><span><b>36 CONNECTION</b><small>INTEGRATED SERVICES</small></span></a>
-<nav><a href="/real-estate.html">Real Estate</a><a href="/marketing.html">Marketing</a><a href="/sand-dredging.html">Sand &amp; Dredging</a><a href="/agriculture.html">Agriculture</a><a href="/cleaning.html">Cleaning</a><a href="/contact.html">Contact</a></nav></header>
+<nav><a href="/account">Client sign in</a><a href="/real-estate.html">Real Estate</a><a href="/marketing.html">Marketing</a><a href="/sand-dredging.html">Sand &amp; Dredging</a><a href="/agriculture.html">Agriculture</a><a href="/cleaning.html">Cleaning</a><a href="/contact.html">Contact</a></nav></header>
 <main><section class="home-hero">
   <div class="hero-copy">
     <div class="eyebrow">Integrated Solutions · Reliable Service</div>
@@ -136,6 +136,59 @@ const renderServicePage = (pathname) => {
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 };
 
+
+
+const base64url = (bytes) => {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+};
+const hmacUser = async (env, value) => {
+  const key = await crypto.subtle.importKey("raw",new TextEncoder().encode(env.APP_SESSION_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  return base64url(new Uint8Array(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(value))));
+};
+const createUserSession = async (env, user) => {
+  const payload = base64url(new TextEncoder().encode(JSON.stringify({sub:user.id,email:user.email,exp:Math.floor(Date.now()/1000)+30*24*60*60})));
+  return payload+"."+await hmacUser(env,payload);
+};
+const readUserSession = async (request, env) => {
+  if (!env.APP_SESSION_SECRET) return null;
+  const cookie=request.headers.get("Cookie")||"";
+  const token=((cookie.match(/(?:^|;\s*)36user=([^;]+)/)||[])[1]||"");
+  const parts=token.split(".");
+  if(parts.length!==2)return null;
+  const expected=await hmacUser(env,parts[0]);
+  if(!safeEqual(parts[1],expected))return null;
+  try{
+    const payload=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(parts[0].replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-parts[0].length%4)%4)),c=>c.charCodeAt(0))));
+    if(!payload.sub||!payload.exp||payload.exp<Math.floor(Date.now()/1000))return null;
+    return payload;
+  }catch{return null;}
+};
+const accountPage = (siteKey, clientId) => \`<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Client account | 36 Connection</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f7f8fa;color:#102a50;font:15px Inter,system-ui,sans-serif;display:grid;place-items:center;padding:22px}.account{width:min(100%,480px);background:#fff;border:1px solid #e6eaf0;border-radius:22px;padding:clamp(24px,6vw,42px);box-shadow:0 20px 60px rgba(16,42,80,.09)}.brand{display:flex;align-items:center;gap:12px;margin-bottom:32px}.brand img{width:48px;height:48px;object-fit:contain;border:1px solid #c69a35;border-radius:12px}.brand b{display:block;letter-spacing:.12em}.brand small{font-size:10px;letter-spacing:.16em}.eyebrow{color:#b58a2c;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}h1{font-size:clamp(30px,7vw,42px);letter-spacing:-.05em;line-height:1.08;margin:10px 0 12px;color:#091b35}.lead{color:#66758b;line-height:1.7;margin:0 0 25px}.google-wrap{display:flex;justify-content:center;min-height:46px;margin:22px 0 16px}.turnstile-wrap{display:flex;justify-content:center;margin:18px 0}.status{min-height:24px;margin-top:16px;color:#102a50;font-size:13px;line-height:1.5}.back{display:inline-block;margin-top:18px;color:#102a50;font-weight:800;text-decoration:none}.account-card{display:none;padding:18px;background:#fffaf0;border:1px solid #ead9b2;border-radius:14px}.account-card strong{display:block;margin-bottom:6px}.signout{margin-top:15px;border:1px solid #c69a35;background:white;color:#102a50;border-radius:9px;padding:10px 15px;font-weight:800}.fine{font-size:11px;color:#8792a3;line-height:1.6;margin-top:22px;text-align:center}
+</style></head><body><main class="account"><a class="brand" href="/"><img src="https://raw.githubusercontent.com/Black-invicible/36connection/main/36-connection-logo.jpg" alt="36 Connection"><span><b>36 CONNECTION</b><small>INTEGRATED SERVICES</small></span></a>
+<div id="signin"><div class="eyebrow">Client access</div><h1>Connect with us.</h1><p class="lead">Create your 36 Connection client account or sign in securely with your Google account.</p>
+<div class="turnstile-wrap"><div class="cf-turnstile" data-sitekey="\${siteKey}" data-theme="light"></div></div>
+<div class="google-wrap"><div id="g_id_onload" data-client_id="\${clientId}" data-callback="handleGoogleCredential" data-auto_prompt="false"></div><div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline" data-text="continue_with" data-size="large" data-logo_alignment="left" data-width="320"></div></div>
+<div class="status" id="status" role="status" aria-live="polite">Complete the security check, then continue with Google.</div></div>
+<div class="account-card" id="profile"><strong id="welcome">You're signed in.</strong><span id="email"></span><br><button class="signout" id="signout">Sign out</button></div>
+<p class="fine">Your Google identity is verified by 36 Connection's server. We only use your basic profile details to manage your client account.</p><a class="back" href="/">← Back to website</a></main>
+<script>
+async function handleGoogleCredential(response){
+ const status=document.getElementById("status");const token=document.querySelector('input[name="cf-turnstile-response"]')?.value||"";
+ if(!token){status.textContent="Please complete the security check first.";return;}
+ status.textContent="Verifying your Google account…";
+ try{const res=await fetch("/api/auth/google",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({credential:response.credential,turnstileToken:token})});const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.error||"Sign-in could not be completed.");showProfile(data.user);}
+ catch(e){status.textContent=e.message||"Sign-in failed. Please try again.";if(window.turnstile)turnstile.reset();}
+}
+function showProfile(user){document.getElementById("signin").style.display="none";document.getElementById("profile").style.display="block";document.getElementById("welcome").textContent="Welcome, "+(user.name||"client")+".";document.getElementById("email").textContent=user.email;}
+document.getElementById("signout").addEventListener("click",async()=>{await fetch("/api/auth/logout",{method:"POST"});location.reload();});
+fetch("/api/auth/me").then(r=>r.json()).then(d=>{if(d.ok&&d.user)showProfile(d.user);}).catch(()=>{});
+</script></body></html>\`;
 
 const adminPage = (sessionToken = "") => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/Black-invicible/36connection/main/36-connection-logo.jpg"><title>Admin Dashboard | 36 Connection</title>
@@ -230,6 +283,45 @@ const clean = (value, max) => {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+
+    if (url.pathname === "/account" || url.pathname === "/account.html") {
+      return new Response(accountPage(env.TURNSTILE_SITE_KEY || "", env.GOOGLE_CLIENT_ID || ""), {headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin"}});
+    }
+    if (url.pathname === "/api/auth/me" && request.method === "GET") {
+      const session=await readUserSession(request,env);
+      if(!session)return json({ok:true,user:null});
+      const user=await env.DB.prepare("SELECT id,email,name,picture FROM users WHERE id=?").bind(session.sub).first();
+      return json({ok:true,user:user||null});
+    }
+    if (url.pathname === "/api/auth/logout" && request.method === "POST") {
+      return new Response(JSON.stringify({ok:true}),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":"36user=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"}});
+    }
+    if (url.pathname === "/api/auth/google" && request.method === "POST") {
+      if(!env.GOOGLE_CLIENT_ID||!env.APP_SESSION_SECRET||!env.TURNSTILE_SECRET)return json({ok:false,error:"Google sign-in is not fully configured yet."},503);
+      if(request.headers.get("Origin")&&request.headers.get("Origin")!==url.origin)return json({ok:false,error:"Request origin not allowed."},403);
+      if(!request.headers.get("Content-Type")?.includes("application/json"))return json({ok:false,error:"Expected JSON request."},415);
+      let body;try{body=await request.json();}catch{return json({ok:false,error:"Invalid sign-in request."},400);}
+      const credential=clean(body.credential,6000);const turnstileToken=clean(body.turnstileToken,2048);
+      if(!credential||!turnstileToken)return json({ok:false,error:"Complete the security check and try again."},400);
+      try{
+        const verifyForm=new URLSearchParams({secret:env.TURNSTILE_SECRET,response:turnstileToken});
+        const remoteIp=request.headers.get("CF-Connecting-IP");if(remoteIp)verifyForm.set("remoteip",remoteIp);
+        const challenge=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:verifyForm});
+        const challengeData=await challenge.json();
+        if(!challengeData.success||challengeData.hostname!=="36connection.blackorganizationctblack.workers.dev")return json({ok:false,error:"Security check failed. Please try again."},403);
+        const googleResponse=await fetch("https://oauth2.googleapis.com/tokeninfo?id_token="+encodeURIComponent(credential));
+        if(!googleResponse.ok)return json({ok:false,error:"Google could not verify this sign-in. Please try again."},401);
+        const claims=await googleResponse.json();
+        const issuer=["accounts.google.com","https://accounts.google.com"];
+        if(claims.aud!==env.GOOGLE_CLIENT_ID||!issuer.includes(claims.iss)||Number(claims.exp)<=Math.floor(Date.now()/1000)||claims.email_verified!=="true"&&claims.email_verified!==true||!claims.sub||!claims.email)return json({ok:false,error:"The Google account verification was not valid."},401);
+        const email=clean(claims.email,254).toLowerCase();const name=clean(claims.name||claims.given_name||"36 Connection Client",120);const picture=clean(claims.picture||"",1000);const id="google_"+claims.sub;
+        await env.DB.prepare("INSERT INTO users (id,google_sub,email,name,picture,last_login_at) VALUES (?,?,?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now')) ON CONFLICT(google_sub) DO UPDATE SET email=excluded.email,name=excluded.name,picture=excluded.picture,last_login_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(id,claims.sub,email,name,picture||null).run();
+        const user=await env.DB.prepare("SELECT id,email,name,picture FROM users WHERE google_sub=?").bind(claims.sub).first();
+        const session=await createUserSession(env,user);
+        return new Response(JSON.stringify({ok:true,user}),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":"36user="+session+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000"}});
+      }catch(error){console.error("Google sign-in failed:",error);return json({ok:false,error:"We could not complete sign-in. Please try again."},500);}
+    }
 
     if (url.pathname === "/admin" || url.pathname === "/admin.html") {
       return new Response(adminPage(), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Frame-Options":"DENY", "X-Content-Type-Options":"nosniff", "Referrer-Policy":"same-origin" } });
