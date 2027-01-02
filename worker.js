@@ -137,7 +137,7 @@ const renderServicePage = (pathname) => {
 };
 
 
-const adminPage = () => `<!doctype html>
+const adminPage = (sessionToken = "") => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/Black-invicible/36connection/main/36-connection-logo.jpg"><title>Admin Dashboard | 36 Connection</title>
 <style>
 :root{--navy:#102a50;--deep:#091b35;--gold:#c69a35;--line:#e7ebf1;--muted:#66758b}*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--navy);font:15px Inter,system-ui,-apple-system,"Segoe UI",sans-serif}.shell{max-width:1200px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0 24px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.12em}.mark{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:12px;overflow:hidden;background:#fff}.mark img{width:100%;height:100%;object-fit:contain}.brand small{display:block;font-size:9px;letter-spacing:.18em;font-weight:700;margin-top:3px}.btn{border:1px solid var(--gold);background:#fff;color:var(--navy);border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer}.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}.btn:disabled{opacity:.5;cursor:wait}.intro{padding:30px 0 20px}.eyebrow{color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}.intro h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.04em;margin:8px 0}.intro p{color:var(--muted);margin:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.stat,.panel{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(16,42,80,.045)}.stat{padding:18px}.stat span{display:block;color:var(--muted);font-size:12px;font-weight:700}.stat strong{display:block;font-size:30px;margin-top:5px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0}.toolbar input,.toolbar select,.login input{min-height:44px;padding:10px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy);font:inherit}.toolbar input{flex:1;min-width:190px}.panel{overflow:hidden}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}.panel-head h2{font-size:17px;margin:0}.count{font-size:12px;color:var(--muted)}.items{display:grid}.item{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:16px;align-items:center;padding:17px 20px;border-bottom:1px solid var(--line);cursor:pointer}.item:last-child{border-bottom:0}.item:hover{background:#fcfcfd}.person{font-weight:850}.sub{display:block;color:var(--muted);font-size:12px;margin-top:4px;overflow-wrap:anywhere}.service{display:inline-block;border:1px solid #ead9b1;background:#fffdf7;color:var(--navy);padding:6px 9px;border-radius:20px;font-size:11px;font-weight:800}.date{font-size:12px;color:var(--muted)}.empty,.loading{padding:42px 20px;text-align:center;color:var(--muted)}.login-wrap{max-width:430px;margin:12vh auto;padding:28px;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 55px rgba(16,42,80,.08)}.login-wrap h1{margin:8px 0;font-size:28px}.login-wrap p{color:var(--muted);line-height:1.6}.login{display:grid;gap:12px;margin-top:22px}.login input{width:100%}.error{color:#9b3030;font-size:13px;min-height:18px}.hidden{display:none!important}.detail-backdrop{position:fixed;inset:0;background:rgba(9,27,53,.35);display:flex;justify-content:flex-end;z-index:10}.detail{background:#fff;width:min(520px,100%);height:100%;overflow:auto;padding:24px;box-shadow:-12px 0 35px rgba(0,0,0,.12)}.detail-top{display:flex;justify-content:space-between;align-items:center}.detail h2{font-size:26px;margin:22px 0 6px}.field{padding:15px 0;border-bottom:1px solid var(--line)}.field label{display:block;color:var(--gold);font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}.field p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}.detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.publish-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:22px;padding:20px}.publish-form{display:grid;gap:12px}.publish-form label{display:grid;gap:6px;font-size:12px;font-weight:800;color:var(--navy)}.publish-form input,.publish-form select,.publish-form textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy);font:inherit}.publish-form textarea{resize:vertical}.publish-actions{display:flex;gap:8px;flex-wrap:wrap}.upload-hint{font-size:11px;color:var(--muted)}.admin-posts{display:grid;gap:9px}.admin-post{border:1px solid var(--line);border-radius:10px;padding:12px}.admin-post strong{display:block}.admin-post small{display:block;color:var(--muted);margin:5px 0}.admin-post button{margin:4px 5px 0 0}.publish-panel .panel-head{background:#fffdf8}@media(max-width:760px){.publish-grid{grid-template-columns:1fr;padding:14px}}a{color:var(--navy)}@media(max-width:760px){.shell{padding:15px}.stats{grid-template-columns:repeat(2,1fr)}.item{grid-template-columns:1fr 1fr;gap:8px}.item .date{grid-column:1/-1}.panel-head{padding:15px}.intro{padding-top:24px}}@media(max-width:430px){.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:25px}.item{padding:14px}.toolbar>*{width:100%}.toolbar .btn{width:auto}}
@@ -150,9 +150,10 @@ const adminPage = () => `<!doctype html>
 <div id="detailBackdrop" class="detail-backdrop hidden"><aside class="detail"><div class="detail-top"><span class="eyebrow">Enquiry details</span><button class="btn" id="closeDetail">Close</button></div><div id="detailContent"></div></aside></div>
 <script>
 (function(){
+let adminToken = ${JSON.stringify(sessionToken)};
 const $=id=>document.getElementById(id);let records=[];
 function showApp(shouldLoad=true){ $('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');if(shouldLoad){load();loadPosts();}}
-async function api(path,options){const r=await fetch(path,Object.assign({credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json'},mode:'same-origin'},options||{}));const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok)throw new Error(data.error||('Request failed ('+r.status+')'));return data;}
+async function api(path,options){const opts=Object.assign({credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json'},mode:'same-origin'},options||{});opts.headers=Object.assign({},opts.headers||{});if(adminToken)opts.headers.Authorization='Bearer '+adminToken;const r=await fetch(path,opts);const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok)throw new Error(data.error||('Request failed ('+r.status+')'));return data;}
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const form=$('loginForm'),button=form.querySelector('button[type="submit"]'),error=$('loginError');
@@ -163,6 +164,7 @@ $('loginForm').addEventListener('submit',async e=>{
    const response=await fetch('/api/admin/login',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({username,password})});
    const result=await response.json().catch(()=>({}));
    if(!response.ok||!result.ok)throw new Error(result.error||('Sign in failed (HTTP '+response.status+').'));
+   adminToken=result.token||'';
    error.textContent='Credentials accepted. Opening your dashboard…';
    const check=await fetch('/api/admin/enquiries',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
    const data=await check.json().catch(()=>({}));
@@ -206,15 +208,16 @@ const signAdminSession = async (env, issued) => {
 };
 const validAdminSession = async (request, env) => {
   if (!env.ADMIN_SESSION_SECRET) return false;
+  const auth = request.headers.get("Authorization") || "";
   const cookie = request.headers.get("Cookie") || "";
-  const match = cookie.match(/(?:^|;\s*)36admin=([^;]+)/);
-  if (!match) return false;
-  const parts = match[1].split(".");
-  if (parts.length !== 2 || !/^\d+$/.test(parts[0])) return false;
+  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : ((cookie.match(/(?:^|;\\s*)36admin=([^;]+)/) || [])[1] || "");
+  if (!token) return false;
+  const parts = token.split(".");
+  if (parts.length !== 2 || !/^\\d+$/.test(parts[0])) return false;
   const issued = Number(parts[0]);
   if (!Number.isFinite(issued) || Date.now()-issued > 12*60*60*1000 || issued > Date.now()+60000) return false;
   const expected = await signAdminSession(env, issued);
-  return safeEqual(match[1], expected);
+  return safeEqual(token, expected);
 };
 const adminUnauthorized = () => json({ok:false,error:"Please sign in to access the admin dashboard."},401);
 
@@ -243,8 +246,11 @@ export default {
       }
       const token=await signAdminSession(env,Date.now());
       const cookie="36admin="+token+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=43200";
-      if (!contentType.includes("application/json")) return new Response(null,{status:303,headers:{"Location":"/admin","Cache-Control":"no-store","Set-Cookie":cookie}});
-      return new Response(JSON.stringify({ok:true}),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":cookie}});
+      if (!contentType.includes("application/json")) {
+        const page=adminPage(token).replace('<div id="loginScreen" class="login-wrap">','<div id="loginScreen" class="login-wrap hidden">').replace('<div id="app" class="hidden">','<div id="app">');
+        return new Response(page,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Set-Cookie":cookie}});
+      }
+      return new Response(JSON.stringify({ok:true,token}),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":cookie}});
     }
     if (url.pathname.startsWith("/api/admin/")) {
       if (!await validAdminSession(request,env)) return adminUnauthorized();
