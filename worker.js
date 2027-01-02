@@ -240,7 +240,26 @@ $('loginForm').addEventListener('submit',async e=>{
 });
 // If a valid session already exists, open the dashboard automatically.
 $('logout').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'});}catch(e){}records=[];$('app').classList.add('hidden');$('loginScreen').classList.remove('hidden');});
-async function load(){ $('items').innerHTML='<div class="loading">Loading enquiries…</div>';try{const d=await api('/api/admin/enquiries');records=d.enquiries||[];render();}catch(e){$('items').innerHTML='<div class="empty">'+escapeHtml(e.message)+'</div>';}}
+let enquiryLoadInProgress=false;
+async function load(){
+ if(enquiryLoadInProgress)return;
+ enquiryLoadInProgress=true;
+ $('items').innerHTML='<div class="loading">Loading enquiries…</div>';
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+  const d=await api('/api/admin/enquiries',{signal:controller.signal});
+  records=Array.isArray(d.enquiries)?d.enquiries:[];
+  render();
+ }catch(e){
+  const message=e&&e.name==='AbortError'?'The enquiry request timed out. Check your connection and tap Refresh.':(e.message||'Could not load enquiries. Tap Refresh to try again.');
+  $('items').innerHTML='<div class="empty">'+escapeHtml(message)+'<br><button class="btn" id="retryEnquiries" type="button" style="margin-top:12px">Try again</button></div>';
+  const retry=$('retryEnquiries');if(retry)retry.addEventListener('click',load);
+ }finally{
+  clearTimeout(timeout);
+  enquiryLoadInProgress=false;
+ }
+}
 function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function render(){const today=new Date().toISOString().slice(0,10);$('total').textContent=records.length;$('today').textContent=records.filter(x=>String(x.created_at||'').slice(0,10)===today).length;$('services').textContent=new Set(records.map(x=>x.service)).size;$('latest').textContent=records[0]?new Date(records[0].created_at).toLocaleDateString():'—';const opts=[...new Set(records.map(x=>x.service))].sort();const current=$('serviceFilter').value;$('serviceFilter').innerHTML='<option value="">All services</option>'+opts.map(x=>'<option>'+escapeHtml(x)+'</option>').join('');$('serviceFilter').value=current;
 const q=$('search').value.toLowerCase();const service=$('serviceFilter').value;const filtered=records.filter(x=>(!service||x.service===service)&&(!q||[x.name,x.phone,x.email,x.service,x.message].join(' ').toLowerCase().includes(q)));$('count').textContent=filtered.length+' of '+records.length+' requests';$('items').innerHTML=filtered.length?filtered.map((x)=>'<article class="item" data-id="'+escapeHtml(x.id)+'"><div><span class="person">'+escapeHtml(x.name)+'</span><span class="sub">'+escapeHtml(x.phone)+'</span></div><div><span class="service">'+escapeHtml(x.service)+'</span></div><div><span class="sub">'+escapeHtml(x.email||'No email supplied')+'</span></div><div class="date">'+escapeHtml(new Date(x.created_at).toLocaleString())+'</div></article>').join(''):'<div class="empty">No enquiries match this filter.</div>';}
@@ -249,7 +268,7 @@ $('closeDetail').addEventListener('click',()=>$('detailBackdrop').classList.add(
 $('search').addEventListener('input',render);$('serviceFilter').addEventListener('change',render);$('refresh').addEventListener('click',load);
 // Keep the admin enquiry list current while the dashboard is open.
 let enquiryRefreshTimer=null;
-function startEnquiryAutoRefresh(){if(enquiryRefreshTimer)clearInterval(enquiryRefreshTimer);enquiryRefreshTimer=setInterval(()=>{if(!$('app').classList.contains('hidden'))load();},15000);}
+function startEnquiryAutoRefresh(){if(enquiryRefreshTimer)clearInterval(enquiryRefreshTimer);enquiryRefreshTimer=setInterval(()=>{if(!$('app').classList.contains('hidden')&&!enquiryLoadInProgress)load();},30000);}
 startEnquiryAutoRefresh();
 $('mediaTest').addEventListener('click',async()=>{const b=$('mediaTest');b.disabled=true;b.textContent='Testing…';$('postStatus').textContent='Downloading sample image, video and documents, then checking R2 storage…';try{const d=await api('/api/admin/media-self-test',{method:'POST',body:'{}'});$('postStatus').textContent=d.results.map(x=>x.label+': '+(x.ok?'PASS':'FAIL')+' — '+x.detail).join(' | '); }catch(e){$('postStatus').textContent='Media test failed: '+e.message;}finally{b.disabled=false;b.textContent='Test media uploads';}});
 $('export').addEventListener('click',()=>{const q=$('search').value.toLowerCase(),s=$('serviceFilter').value;const rows=records.filter(x=>(!s||x.service===s)&&(!q||[x.name,x.phone,x.email,x.service,x.message].join(' ').toLowerCase().includes(q)));const cols=['name','phone','email','service','message','created_at'];const csv=[cols.join(','),...rows.map(x=>cols.map(k=>'"'+String(x[k]||'').replace(/"/g,'""')+'"').join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='36-connection-enquiries.csv';a.click();URL.revokeObjectURL(a.href);});
