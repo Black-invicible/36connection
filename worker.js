@@ -138,17 +138,17 @@ const renderServicePage = (pathname) => {
 
 
 
-const base64url = (bytes) => {
+const userBase64url = (bytes) => {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 };
 const hmacUser = async (env, value) => {
   const key = await crypto.subtle.importKey("raw",new TextEncoder().encode(env.APP_SESSION_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
-  return base64url(new Uint8Array(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(value))));
+  return userBase64url(new Uint8Array(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(value))));
 };
 const createUserSession = async (env, user) => {
-  const payload = base64url(new TextEncoder().encode(JSON.stringify({sub:user.id,email:user.email,exp:Math.floor(Date.now()/1000)+30*24*60*60})));
+  const payload = userBase64url(new TextEncoder().encode(JSON.stringify({sub:user.id,email:user.email,exp:Math.floor(Date.now()/1000)+30*24*60*60})));
   return payload+"."+await hmacUser(env,payload);
 };
 const readUserSession = async (request, env) => {
