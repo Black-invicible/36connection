@@ -174,7 +174,7 @@ nav a:hover, nav a.active { color: var(--navy); background: #fff; box-shadow: in
 .tile{overflow:hidden;position:relative}
 .tile-photo{display:block;width:100%;height:112px;object-fit:cover;border-radius:11px;margin:0 0 16px;transition:transform .65s ease}
 .tile:hover .tile-photo{transform:scale(1.035)}
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
+.reveal{opacity:1;transform:none;transition:transform .65s cubic-bezier(.2,.7,.2,1)}
 .reveal.is-visible{opacity:1;transform:translateY(0)}
 .btn:active{transform:translateY(1px) scale(.985)}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.service-visual img,.tile-photo{transition:none}}
